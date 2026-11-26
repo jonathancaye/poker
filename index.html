@@ -517,7 +517,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.10.23-7';
+const PAGE_VERSION = '2026.11.26-1';
 
 /* ---------- Dados e regras de pontuação (idêntico ao painel de administração) ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -608,10 +608,11 @@ function renderTimeline(){
   }
   track.innerHTML = ticks;
   const nextEl = document.getElementById('timelineNext');
-  const nextRoundNum = played + 1;
+  // mesma regra do LANCADOR e do rodada.html: maior número lançado + 1
+  const nextRoundNum = data.rounds.reduce((m,r)=>Math.max(m, Number(r.roundNumber)||0), 0) + 1;
   if(viewFinal){
     nextEl.textContent = 'Temporada encerrada.';
-  } else if(played >= total){
+  } else if(played >= total || nextRoundNum > total){
     nextEl.textContent = 'Temporada concluída.';
   } else {
     nextEl.textContent = nextRoundText(nextRoundNum);
