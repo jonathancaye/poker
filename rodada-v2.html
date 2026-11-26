@@ -236,6 +236,8 @@
   /* Rodapé com a ação principal */
   .dock{flex:none; background:var(--bg-deep); border-top:1px solid var(--border); padding-top:10px; padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));}
   .dock .inner.actions{display:flex; gap:10px; align-items:center; min-height:46px;}
+  .dock .inner.actions:empty{display:none;}
+  .dock:has(.actions:empty){padding-top:4px;}
   .dock .btn.primary, .dock .btn.grow{flex:1; padding:13px 16px; font-size:15px;}
   .dock .hint{font-size:12.5px; color:var(--text-muted); flex:1; line-height:1.4;}
   .ver{font-family:var(--f-mono); font-size:9.5px; color:var(--text-muted); opacity:.6; text-align:center; margin-top:6px;}
@@ -276,7 +278,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-6';
+const PAGE_VERSION = '2026.11.26-v2-7';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -673,18 +675,9 @@ function bind2(){
 function s3(){
   ensurePrizes();
   const ps = sortedPresent(); const nG = ps.filter(p=>p.guest).length; const nT = Math.ceil(ps.length/MAX_PER_TABLE);
-  const pr = state.round.prizes;
-  const inTable = !!PRIZE_TABLE[ps.length];
-  const prizeView = state.editPrizes ? `<div class="prize-edit">
-      <div><label for="pBuy">Buy-in</label><input type="number" inputmode="numeric" id="pBuy" value="${state.round.buyIn}"></div>
-      ${pr.map((v,i)=>`<div><label for="p${i}">${i+1}º</label><input type="number" inputmode="numeric" id="p${i}" value="${v||''}" placeholder="0"></div>`).join('')}
-    </div>` : '';
-  const prizeLine = pr.map((v,i)=>`<span class="pz${i===0?' first':''}"><span class="p">${i+1}º</span> ${v ? Number(v).toLocaleString('pt-BR') : '—'}</span>`).join('');
   return `<div class="screen">
     <div class="head"><p class="eyebrow">Etapa 3 de 5</p><h1>Conferência e sorteio</h1>
       <p class="lead">${ps.length} jogadores · ${ps.length-nG} ${plural(ps.length-nG,'membro','membros')}${nG?` + ${nG} ${plural(nG,'convidado','convidados')}`:''} · buy-in ${brl(state.round.buyIn)}</p></div>
-    ${inTable || prizesOk() ? '' : `<div class="banner">Com ${ps.length} jogadores a premiação fica fora da tabela do clube (6 a 25). Toque no ✎ e preencha os valores.</div>`}
-    <div class="card prize-card"><div class="prize-line"><span class="pl-k">Prêmios R$</span>${state.editPrizes ? '<span class="pl-sp"></span>' : prizeLine}<button class="link" id="editPrize" type="button" aria-label="Ajustar premiação" style="text-decoration:none; font-size:15px;">${state.editPrizes ? '✓ ok' : '✎'}</button></div>${prizeView ? `<div style="margin-top:10px;">${prizeView}</div>` : ''}</div>
     <div class="card fill">
       <div class="card-head"><h2>${state.tables ? 'Mesas sorteadas' : 'Confira a presença'}</h2><button class="link" id="fix" type="button">corrigir presença</button></div>
       <div class="draw-ctrl"><span class="muted">Até ${MAX_PER_TABLE} por mesa → ${nT} ${plural(nT,'mesa','mesas')}</span>
@@ -698,14 +691,11 @@ function bind3(){
   dock(state.tables
     ? `<button class="btn primary" id="startBtn" type="button">▶ Iniciar partida</button>`
     : `<button class="btn primary" id="drawBtn" type="button">Lista conferida · Sortear mesas</button>`);
-  document.getElementById('fix').onclick = ()=>{ state.editPrizes = false; go(2); };
-  document.getElementById('editPrize').onclick = ()=>{ if(state.editPrizes) readPrizeInputs(); state.editPrizes = !state.editPrizes; render(); };
-  const db = document.getElementById('drawBtn'); if(db) db.onclick = ()=>{ if(state.editPrizes){ readPrizeInputs(); state.editPrizes = false; } drawTables(); render(); showToast('Mesas sorteadas.'); };
+  document.getElementById('fix').onclick = ()=> go(2);
+  const db = document.getElementById('drawBtn'); if(db) db.onclick = ()=>{ drawTables(); render(); showToast('Mesas sorteadas.'); };
   const rd = document.getElementById('redraw'); if(rd) rd.onclick = ()=>{ drawTables(); render(); showToast('Mesas sorteadas de novo.'); };
   const sb = document.getElementById('startBtn');
   if(sb) sb.onclick = ()=>{
-    if(state.editPrizes){ readPrizeInputs(); state.editPrizes = false; render(); }
-    if(!prizesOk()){ showToast('Preencha o buy-in e a premiação antes de iniciar.'); return; }
     const n = presentList().length;
     confirmSheet('Iniciar a partida?', `O relógio começa agora com ${n} jogadores e não dá mais para voltar às etapas anteriores. Na tela da partida, até o intervalo (fim do nível 4): <b>atrasados entram</b> e dá para <b>remover jogador ou trocar de mesa</b>.`, '▶ Iniciar partida', ()=>{
       state.roundPlayers = presentList().map(p=>({name:p.name, guest:!!p.guest}));
@@ -714,17 +704,11 @@ function bind3(){
       state.timer = newTimer(Date.now());
       unlockAudio();
       go(4); showToast(`Partida iniciada às ${hhmm(state.startedAt)}. Boa sorte!`);
+      // fora da tabela do clube (até 5 ou mais de 25 jogadores): pede os valores já na partida
+      if(!prizesOk()) prizeEditSheet();
     }, 'primary');
   };
 }
-function readPrizeInputs(){
-  const b = Number((document.getElementById('pBuy')||{}).value);
-  if(b > 0) state.round.buyIn = b;
-  state.round.prizes = [0,1,2,3].map(i=> Math.max(0, Number((document.getElementById('p'+i)||{}).value) || 0));
-  state.round.prizesManual = !sameAsTable(state.round.prizes, state.round.prizesFor);
-  saveState();
-}
-
 /* ---------- 4. Partida ---------- */
 /* Entradas de atrasados: até o 1º intervalo (fim do nível 4). Quando o timer chega nele o app pergunta;
    quem encerra as entradas é o operador. */
@@ -774,7 +758,7 @@ function s4(){
   </div>`;
 }
 function bind4(){
-  dock(`<span class="hint">Toque em <b style="color:var(--red-soft)">Eliminado</b> ao lado de quem saiu. Quando sobrar 1, a rodada segue para o fechamento.</span>`);
+  dock('');
   document.querySelectorAll('.btn.elim').forEach(b=> b.addEventListener('click', ()=> whoSheet(b.dataset.n)));
   document.querySelectorAll('.nm.tap').forEach(b=> b.addEventListener('click', ()=> playerSheet(b.dataset.p)));
   const u = document.getElementById('undo'); if(u) u.onclick = undoLast;
