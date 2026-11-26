@@ -151,7 +151,11 @@
   .table-block li .s.key{color:var(--gold-soft); font-weight:700;}
 
   /* Partida */
-  .live{flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .live{flex:none; display:grid; grid-template-columns:auto auto 1fr; gap:8px;}
+  .live .pz4{display:grid; grid-template-columns:1fr 1fr; gap:1px 10px; margin-top:2px; font-family:var(--f-mono); font-weight:700; font-size:13px; font-variant-numeric:tabular-nums;}
+  .live .pz4 span{white-space:nowrap;}
+  .live .pz4 i{font-style:normal; font-weight:400; font-size:10.5px; color:var(--text-muted); margin-right:4px;}
+  .live .pz4 .first{color:var(--gold-soft);}
   .live .cell{background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 10px; min-width:0;}
   .live .k{font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted);}
   .live .v{font-family:var(--f-mono); font-weight:700; font-size:16px; margin-top:1px; font-variant-numeric:tabular-nums; white-space:nowrap;}
@@ -271,7 +275,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-4';
+const PAGE_VERSION = '2026.11.26-v2-5';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -744,7 +748,7 @@ function s4(){
   const locked = listLocked(), open = entriesOpen();
   const due = open && breakReached();
   const entryBar = open ? `<div class="entry-bar ${due?'due':''}" id="entryBar">
-      <div class="txt"><b>${due ? 'Intervalo: encerrar entradas' : 'Entradas abertas'}</b>${due ? 'O nível 4 acabou. Inclua quem falta e encerre.' : 'Atrasados entram até o intervalo (fim do nível 4).'}</div>
+      <div class="txt"><b>${due ? 'Intervalo: encerrar entradas' : 'Entradas abertas'}</b>${due ? 'O nível 4 acabou. Inclua quem falta e encerre.' : 'Atrasados entram até o intervalo.'}</div>
       <button class="btn" id="lateBtn" type="button">+ Atrasado</button><button class="link" id="closeEntries" type="button">encerrar</button></div>` : '';
   const sub = locked ? '🔒 lista travada' : 'toque no nome p/ ajustar';
   return `<div class="screen">
@@ -752,7 +756,7 @@ function s4(){
     <div class="live">
       <div class="cell"><div class="k">Tempo · ${hhmm(state.startedAt)}</div><div class="v" id="clock">${elapsedTxt(state.startedAt)}</div></div>
       <div class="cell"><div class="k">Na mesa</div><div class="v gold">${alive.length}<span style="font-size:12px; color:var(--text-muted);">/${total}</span></div></div>
-      <div class="cell ${open?'tap':''}" id="prizeCell" ${open?'role="button" tabindex="0" title="Ajustar premiação"':''}><div class="k">Prêmio 1º${open?' ✎':''}</div><div class="v" style="font-size:15px;">${brl(state.round.prizes[0])}</div></div>
+      <div class="cell ${open?'tap':''}" id="prizeCell" ${open?'role="button" tabindex="0" title="Ajustar premiação"':''}><div class="k">Prêmios R$${open?' ✎':''}</div><div class="pz4">${[0,1,2,3].map(i=>`<span class="${i===0?'first':''}"><i>${i+1}º</i>${state.round.prizes[i] ? Number(state.round.prizes[i]).toLocaleString('pt-BR') : '—'}</span>`).join('')}</div></div>
     </div>
     ${entryBar}
     <div class="card fill">
