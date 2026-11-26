@@ -152,9 +152,9 @@
 
   /* Partida */
   .live{flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
-  .live .cell{background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 11px; min-width:0;}
+  .live .cell{background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 10px; min-width:0;}
   .live .k{font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted);}
-  .live .v{font-family:var(--f-mono); font-weight:700; font-size:19px; margin-top:1px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .live .v{font-family:var(--f-mono); font-weight:700; font-size:16px; margin-top:1px; font-variant-numeric:tabular-nums; white-space:nowrap;}
   .live .v.gold{color:var(--gold-soft);}
   .live .cell.tap{cursor:pointer;}
   .live .cell.tap:hover, .live .cell.tap:focus-visible{border-color:var(--gold-soft); outline:none;}
@@ -167,6 +167,29 @@
   .last-out{flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 14px; font-size:13.5px;}
   .last-out .lbl{font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); display:block;}
   .last-out .acts{display:flex; gap:2px; flex:none;}
+  .timer{flex:none; background:linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 140%); border:1px solid var(--gold); border-radius:var(--radius); padding:10px 12px 10px;}
+  .timer .t-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .timer .t-lvl{font-family:var(--f-mono); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-soft);}
+  .timer .t-next{font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .timer .t-main{display:flex; justify-content:space-between; align-items:center; gap:10px; margin:2px 0 8px;}
+  .timer .t-blinds{font-family:var(--f-mono); font-weight:700; font-size:26px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .timer .t-clock{font-family:var(--f-mono); font-weight:700; font-size:38px; line-height:1; font-variant-numeric:tabular-nums; color:var(--gold-soft);}
+  .timer.brk{border-color:var(--bronze); background:linear-gradient(160deg, #3A2A17 0%, var(--surface) 140%);}
+  .timer.brk .t-lvl, .timer.brk .t-clock{color:var(--bronze);}
+  .timer.brk .t-blinds{font-family:var(--f-body); font-size:15px; font-weight:600; white-space:normal; color:#E3A87A;}
+  .timer.warn .t-clock{color:var(--red-soft);}
+  .timer.paused .t-clock{opacity:.45;}
+  .timer .t-ctrl{display:grid; grid-template-columns:1.6fr 1fr 1fr 1.2fr; gap:6px;}
+  .timer .t-ctrl .btn{padding:7px 6px; font-size:13px;}
+  .timer.flash{animation:tflash 1s ease 3;}
+  @keyframes tflash{0%,100%{box-shadow:none;} 50%{box-shadow:0 0 0 3px var(--gold-soft); background:rgba(212,166,42,.25);}}
+  .lv-head, .lv-row{display:grid; grid-template-columns:44px 1fr 1fr 56px; gap:8px; align-items:center; padding:9px 10px;}
+  .lv-head{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); padding-top:0;}
+  .lv-row{width:100%; background:none; border:0; border-bottom:1px solid var(--border); color:var(--text); font-family:var(--f-mono); font-size:14px; text-align:left; cursor:pointer;}
+  .lv-row.cur{background:rgba(92,181,135,.15); color:var(--green-pos); font-weight:700; border-left:3px solid var(--green-pos);}
+  .lv-row.brk{grid-template-columns:90px 1fr 56px; background:rgba(201,124,77,.1); color:var(--bronze); font-family:var(--f-body); font-style:italic; font-weight:600;}
+  .lv-row.brk.cur{border-left:3px solid var(--bronze);}
+  .lv-row .lv-note{font-size:12.5px;}
   .entry-bar{flex:none; display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:9px 12px;}
   .entry-bar .txt{flex:1; min-width:0; font-size:12.5px; color:var(--text-muted); line-height:1.35;}
   .entry-bar .txt b{color:var(--text); font-size:13px; display:block;}
@@ -244,7 +267,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-2';
+const PAGE_VERSION = '2026.11.26-v2-3';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -261,6 +284,35 @@ const PRIZE_TABLE = {
   21:[1000,550,450,100], 22:[1050,600,450,100], 23:[1100,600,500,100], 24:[1150,650,500,100], 25:[1200,650,550,100]
 };
 const STEPS = ['Abertura','Presença','Sorteio','Partida','Fechamento'];
+
+/* ---------- Estrutura de blinds do clube ---------- */
+const BREAK_MIN = 10; // duração dos intervalos (a confirmar)
+const BLINDS = [
+  {sb:100, bb:200, min:15}, {sb:200, bb:400, min:15}, {sb:400, bb:800, min:15}, {sb:500, bb:1000, min:15},
+  {brk:'Retirar fichas de 100 + ADD ON', min:BREAK_MIN},
+  {sb:1000, bb:2000, min:15}, {sb:1500, bb:3000, min:15}, {sb:2000, bb:4000, min:15}, {sb:2500, bb:5000, min:15},
+  {sb:3000, bb:6000, min:15}, {sb:4000, bb:8000, min:15}, {sb:5000, bb:10000, min:15}, {sb:7500, bb:15000, min:15},
+  {brk:'Retirar fichas de 500', min:BREAK_MIN},
+  {sb:10000, bb:20000, min:12}, {sb:15000, bb:30000, min:12}, {sb:20000, bb:40000, min:12},
+  {sb:30000, bb:60000, min:12}, {sb:40000, bb:80000, min:12}, {sb:50000, bb:100000, min:12}
+];
+const FIRST_BREAK = BLINDS.findIndex(b=>b.brk); // entradas de atrasados vão até aqui
+function fmtChip(v){ return v >= 1000 ? (v/1000).toLocaleString('pt-BR') + 'k' : String(v); }
+function lvlNum(i){ return BLINDS.slice(0, i+1).filter(b=>!b.brk).length; }
+function lvlName(i){ return BLINDS[i].brk ? 'Intervalo' : `Nível ${lvlNum(i)}`; }
+function lvlBlinds(i){ const b = BLINDS[i]; return b.brk ? b.brk : `${fmtChip(b.sb)} / ${fmtChip(b.bb)}`; }
+function lvlDur(i){ return BLINDS[i].min * 60000; }
+/* Timer: "at" = início do nível atual em ms, já descontadas as pausas. Calculado pelo relógio, não por contagem:
+   recarregar a página ou bloquear o celular não perde o tempo. */
+function newTimer(at){ return { i:0, at, pausedAt:null }; }
+function tNow(){ return state.timer.pausedAt || Date.now(); }
+function remainingMs(){ return lvlDur(state.timer.i) - (tNow() - state.timer.at); }
+function advanceTimer(){
+  const t = state.timer; let n = 0;
+  while(t.i < BLINDS.length-1 && remainingMs() <= 0){ t.at += lvlDur(t.i); t.i++; n++; }
+  return n;
+}
+function mmss(ms){ ms = Math.max(0, ms); const sec = Math.ceil(ms/1000); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`; }
 
 /* ---------- Estado (formatos antigos são normalizados) ---------- */
 const STORAGE_KEY = 'pokerClube2026LancamentoV2Teste'; // separada da versão oficial: testar aqui não apaga rodada em andamento lá
@@ -279,7 +331,7 @@ function blankRound(keep){
   return {
     step:1, maxStep:1, closed:false, exportJson:null, search:'',
     participants: (keep.publishedPlayers||[]).map(name=>({name, guest:false, present:false})),
-    tables:null, roundPlayers:[], eliminatedOrder:[], elimInfo:{}, startedAt:null, endedAt:null, entriesClosedAt:null,
+    tables:null, roundPlayers:[], eliminatedOrder:[], elimInfo:{}, startedAt:null, endedAt:null, entriesClosedAt:null, timer:null,
     round:{ roundNumber:null, buyIn:BUY_IN, prizes:null, prizesFor:null, prizesManual:false, organizer:null },
     publishedPlayers: keep.publishedPlayers || [], roundDates: keep.roundDates || {},
     roundOrganizers: keep.roundOrganizers || {}, seasonLabel: keep.seasonLabel || '', nextRound: keep.nextRound || null
@@ -308,6 +360,11 @@ function loadState(){
   if(typeof s.endedAt !== 'string') s.endedAt = null;
   if(typeof s.entriesClosedAt !== 'string') s.entriesClosedAt = null;
   s.round.prizesManual = !!s.round.prizesManual;
+  const t = s.timer;
+  if(!t || typeof t !== 'object' || !Number.isInteger(t.i) || typeof t.at !== 'number') s.timer = null;
+  else { t.i = Math.min(Math.max(0, t.i), BLINDS.length-1); if(typeof t.pausedAt !== 'number') t.pausedAt = null; }
+  // partida iniciada antes do timer existir: o relógio de blinds parte do horário de início
+  if(!s.timer && s.roundPlayers.length && s.startedAt && !s.endedAt){ const at = Date.parse(s.startedAt); if(!isNaN(at)) s.timer = newTimer(at); }
   if(!s.roundDates || typeof s.roundDates !== 'object') s.roundDates = {};
   if(!s.roundOrganizers || typeof s.roundOrganizers !== 'object') s.roundOrganizers = {};
   if(!Array.isArray(s.tables)) s.tables = null;
@@ -645,6 +702,8 @@ function bind3(){
       state.roundPlayers = presentList().map(p=>({name:p.name, guest:!!p.guest}));
       state.eliminatedOrder = []; state.elimInfo = {}; state.endedAt = null;
       state.startedAt = isoLocal();
+      state.timer = newTimer(Date.now());
+      unlockAudio();
       go(4); showToast(`Partida iniciada às ${hhmm(state.startedAt)}. Boa sorte!`);
     }, 'primary');
   };
@@ -658,12 +717,11 @@ function readPrizeInputs(){
 }
 
 /* ---------- 4. Partida ---------- */
-/* Entradas de atrasados: até o intervalo (fim do nível 4 = 4 × 15 min). Enquanto não há timer de blinds,
-   o app só avisa quando passa 1h de jogo; quem encerra as entradas é o operador. */
-const BREAK_AFTER_MIN = 60;
+/* Entradas de atrasados: até o 1º intervalo (fim do nível 4). Quando o timer chega nele o app pergunta;
+   quem encerra as entradas é o operador. */
 function listLocked(){ return !!state.entriesClosedAt; }  // entrar, remover e trocar de mesa: até encerrar as entradas (intervalo)
 function entriesOpen(){ return started() && !state.entriesClosedAt; }
-function elapsedMin(){ return state.startedAt ? (Date.now() - new Date(state.startedAt)) / 60000 : 0; }
+function breakReached(){ return !!state.timer && state.timer.i >= FIRST_BREAK; }
 function inRound(name){ const k = name.toLowerCase(); return state.roundPlayers.some(p=>p.name.toLowerCase()===k); }
 function roundPlayer(name){ return state.roundPlayers.find(p=>p.name===name); }
 function tableOf(name){ return (state.tables||[]).findIndex(t=>t.some(s=>s.name===name)); }
@@ -680,12 +738,13 @@ function s4(){
   const last = lastName ? state.elimInfo[lastName] || {} : null;
   const lastPos = total - state.eliminatedOrder.length + 1;
   const locked = listLocked(), open = entriesOpen();
-  const due = open && elapsedMin() >= BREAK_AFTER_MIN;
+  const due = open && breakReached();
   const entryBar = open ? `<div class="entry-bar ${due?'due':''}" id="entryBar">
-      <div class="txt"><b>${due ? 'Chegou o intervalo?' : 'Entradas abertas'}</b>${due ? 'Já passou 1h de jogo. No intervalo (fim do nível 4), encerre as entradas.' : 'Atrasados entram até o intervalo (fim do nível 4).'}</div>
+      <div class="txt"><b>${due ? 'Intervalo: encerrar entradas' : 'Entradas abertas'}</b>${due ? 'O nível 4 acabou. Inclua quem falta e encerre.' : 'Atrasados entram até o intervalo (fim do nível 4).'}</div>
       <button class="btn" id="lateBtn" type="button">+ Atrasado</button><button class="link" id="closeEntries" type="button">encerrar</button></div>` : '';
   const sub = locked ? '🔒 lista travada' : 'toque no nome p/ ajustar';
   return `<div class="screen">
+    ${timerCard()}
     <div class="live">
       <div class="cell"><div class="k">Tempo · ${hhmm(state.startedAt)}</div><div class="v" id="clock">${elapsedTxt(state.startedAt)}</div></div>
       <div class="cell"><div class="k">Na mesa</div><div class="v gold">${alive.length}<span style="font-size:12px; color:var(--text-muted);">/${total}</span></div></div>
@@ -713,10 +772,114 @@ function bind4(){
   const u = document.getElementById('undo'); if(u) u.onclick = undoLast;
   const al = document.getElementById('all'); if(al) al.onclick = allSheet;
   document.getElementById('viewTables').onclick = tablesSheet;
+  bindTimer();
   const lb = document.getElementById('lateBtn'); if(lb) lb.onclick = lateSheet;
   const ce = document.getElementById('closeEntries'); if(ce) ce.onclick = closeEntriesSheet;
   const pc = document.getElementById('prizeCell');
   if(entriesOpen()){ pc.onclick = ()=>prizeEditSheet(); pc.onkeydown = e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); prizeEditSheet(); } }; }
+}
+
+/* --- Timer de blinds --- */
+function timerRunning(){ return state.step === 4 && started() && !state.endedAt && !!state.timer; }
+function timerCard(){
+  const t = state.timer; if(!t) return '';
+  const i = t.i, brk = !!BLINDS[i].brk, last = i === BLINDS.length-1;
+  const next = last ? 'último nível' : (BLINDS[i+1].brk ? 'Intervalo' : `${lvlName(i+1)} · ${lvlBlinds(i+1)}`);
+  const rem = remainingMs();
+  return `<div class="timer ${brk?'brk':''} ${t.pausedAt?'paused':''} ${rem<=60000 && !t.pausedAt?'warn':''}" id="timerCard">
+    <div class="t-top"><span class="t-lvl">${lvlName(i)}${t.pausedAt?' · pausado':''}</span><span class="t-next">Próx.: ${escapeHtml(next)}</span></div>
+    <div class="t-main"><div class="t-blinds">${escapeHtml(lvlBlinds(i))}</div><div class="t-clock" id="tClock">${mmss(rem)}</div></div>
+    <div class="t-ctrl"><button class="btn" id="tPause" type="button">${t.pausedAt?'▶ Retomar':'⏸ Pausar'}</button><button class="btn" id="tMinus" type="button" aria-label="Menos 1 minuto">−1′</button><button class="btn" id="tPlus" type="button" aria-label="Mais 1 minuto">+1′</button><button class="btn" id="tLevels" type="button">Níveis</button></div>
+  </div>`;
+}
+function bindTimer(){
+  if(!state.timer) return;
+  const t = state.timer;
+  document.getElementById('tPause').onclick = ()=>{
+    if(t.pausedAt){ t.at += Date.now() - t.pausedAt; t.pausedAt = null; showToast('Timer retomado.'); }
+    else { t.pausedAt = Date.now(); showToast('Timer pausado.'); }
+    render();
+  };
+  document.getElementById('tPlus').onclick = ()=>{ t.at = Math.min(t.at + 60000, tNow()); render(); };
+  document.getElementById('tMinus').onclick = ()=>{ t.at -= 60000; const n = advanceTimer(); render(); if(n) levelChanged(); };
+  document.getElementById('tLevels').onclick = levelsSheet;
+}
+function levelsSheet(){
+  const cur = state.timer.i;
+  const rows = BLINDS.map((b,i)=> b.brk
+    ? `<button class="lv-row brk ${i===cur?'cur':''}" type="button" data-lv="${i}"><span>Intervalo</span><span class="lv-note">${escapeHtml(b.brk)}</span><span>${b.min}′</span></button>`
+    : `<button class="lv-row ${i===cur?'cur':''}" type="button" data-lv="${i}"><span>${lvlNum(i)}</span><span>${fmtChip(b.sb)}</span><span>${fmtChip(b.bb)}</span><span>${b.min}′</span></button>`).join('');
+  openSheet(`<h3>Selecionar nível</h3><p>Toque num nível para ir direto para ele; o tempo do nível recomeça.</p>
+    <div class="lv-head"><span>#</span><span>Small</span><span>Big</span><span>Tempo</span></div>
+    <div class="scroll-list lv-list">${rows}</div>
+    <button class="btn ghost" id="cancelSheet" type="button" style="width:100%;">Fechar</button>`);
+  const c = document.querySelector('#overlay .lv-row.cur'); if(c && c.scrollIntoView) c.scrollIntoView({block:'center'});
+  document.querySelectorAll('#overlay [data-lv]').forEach(b=> b.addEventListener('click', ()=>{
+    const i = +b.dataset.lv; const t = state.timer;
+    t.i = i; t.at = tNow();
+    closeSheet(); render(); showToast(`${lvlName(i)}${BLINDS[i].brk ? '' : ' · ' + lvlBlinds(i)}`);
+    if(i >= FIRST_BREAK) maybeAskBreak();
+  }));
+  document.getElementById('cancelSheet').onclick = closeSheet;
+}
+function timerTick(){
+  if(!timerRunning()) return;
+  const n = advanceTimer();
+  if(n){ saveState(); render(); levelChanged(); return; }
+  const el = document.getElementById('tClock'); if(!el) return;
+  const rem = remainingMs();
+  el.textContent = mmss(rem);
+  const card = document.getElementById('timerCard');
+  if(card) card.classList.toggle('warn', rem <= 60000 && !state.timer.pausedAt);
+  const t = state.timer;
+  if(!t.pausedAt && rem <= 60000 && rem > 55000 && t.warned !== t.i){ t.warned = t.i; saveState(); beep(1); }
+}
+function levelChanged(){
+  beep(3);
+  try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){}
+  const card = document.getElementById('timerCard');
+  if(card){ card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+  const i = state.timer.i;
+  showToast(BLINDS[i].brk ? `Intervalo: ${BLINDS[i].brk}` : `${lvlName(i)}: ${lvlBlinds(i)}`);
+  maybeAskBreak();
+}
+function maybeAskBreak(){
+  if(!entriesOpen() || !breakReached() || state.timer.breakAsked || document.getElementById('overlay').innerHTML) return;
+  state.timer.breakAsked = true; saveState();
+  confirmSheet('Intervalo: encerrar as entradas?', `O nível ${lvlNum(FIRST_BREAK-1)} acabou. Se ainda falta incluir algum atrasado, toque em <b>Agora não</b>, inclua e depois use <b>encerrar</b> na tela da partida.`, 'Encerrar entradas', ()=>{
+    state.entriesClosedAt = isoLocal(); render(); showToast(`Entradas encerradas às ${hhmm(state.entriesClosedAt)}.`);
+  }, 'primary');
+  const no = document.getElementById('no'); if(no) no.textContent = 'Agora não';
+}
+/* Som: o navegador só libera áudio depois de um toque na tela */
+let audioCtx = null;
+function unlockAudio(){
+  try{
+    if(!audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) audioCtx = new AC(); }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+}
+function beep(times){
+  if(!audioCtx) return;
+  try{
+    const t0 = audioCtx.currentTime + 0.02;
+    for(let k=0;k<times;k++){
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const st = t0 + k*0.4;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.6, st+0.02); g.gain.exponentialRampToValueAtTime(0.0001, st+0.28);
+      o.start(st); o.stop(st+0.3);
+    }
+  }catch(e){}
+}
+/* Tela sempre acesa enquanto o timer roda (iOS 16.4+ / Android) */
+let wakeLock = null;
+async function syncWake(){
+  const want = timerRunning() && !state.timer.pausedAt && document.visibilityState === 'visible';
+  try{
+    if(want && !wakeLock && navigator.wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', ()=>{ wakeLock = null; }); }
+    else if(!want && wakeLock){ const w = wakeLock; wakeLock = null; await w.release(); }
+  }catch(e){ wakeLock = null; }
 }
 
 /* --- Atrasados --- */
@@ -1031,12 +1194,14 @@ function render(){
   if(lastStep !== state.step) document.getElementById('mainArea').scrollTop = 0;
   lastStep = state.step;
   saveState();
+  syncWake();
 }
 setInterval(()=>{
   const c = document.getElementById('clock'); if(c && state.startedAt && !state.endedAt) c.textContent = elapsedTxt(state.startedAt);
-  const bar = document.getElementById('entryBar');
-  if(bar && !bar.classList.contains('due') && elapsedMin() >= BREAK_AFTER_MIN && !document.getElementById('overlay').innerHTML) render();
 }, 15000);
+setInterval(timerTick, 1000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ timerTick(); syncWake(); } });
+document.addEventListener('click', unlockAudio, true);
 
 /* ---------- Dados publicados no site (jogadores, calendário, próxima rodada) ---------- */
 async function loadPublishedData(){
@@ -1065,6 +1230,7 @@ async function loadPublishedData(){
 
 /* ---------- Início ---------- */
 document.getElementById('versionNote').textContent = `Ferramenta v${PAGE_VERSION}`;
+if(state.timer && !state.endedAt) advanceTimer(); // recupera o nível certo depois de recarregar
 render();
 loadPublishedData();
 </script>
