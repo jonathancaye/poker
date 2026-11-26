@@ -151,17 +151,18 @@
   .table-block li .s.key{color:var(--gold-soft); font-weight:700;}
 
   /* Partida */
-  .live{flex:none; display:grid; grid-template-columns:auto auto 1fr; gap:8px;}
-  .live .pz4{display:grid; grid-template-columns:1fr 1fr; gap:1px 10px; margin-top:2px; font-family:var(--f-mono); font-weight:700; font-size:13px; font-variant-numeric:tabular-nums;}
-  .live .pz4 span{white-space:nowrap;}
-  .live .pz4 i{font-style:normal; font-weight:400; font-size:10.5px; color:var(--text-muted); margin-right:4px;}
-  .live .pz4 .first{color:var(--gold-soft);}
+  .live{flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .pzline{display:flex; align-items:baseline; gap:12px; margin-top:9px; padding-top:8px; border-top:1px solid rgba(212,166,42,.35); font-family:var(--f-mono); font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pzline .k{font-family:var(--f-body); font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted);}
+  .pzline i{font-style:normal; font-weight:400; font-size:10.5px; color:var(--text-muted); margin-right:3px;}
+  .pzline .first{color:var(--gold-soft);}
+  .pzline.tap{cursor:pointer;}
+  .pzline.tap:focus-visible{outline:2px solid var(--gold-soft); outline-offset:2px;}
+  .timer.brk .pzline{border-top-color:rgba(201,124,77,.4);}
   .live .cell{background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 10px; min-width:0;}
   .live .k{font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted);}
   .live .v{font-family:var(--f-mono); font-weight:700; font-size:16px; margin-top:1px; font-variant-numeric:tabular-nums; white-space:nowrap;}
   .live .v.gold{color:var(--gold-soft);}
-  .live .cell.tap{cursor:pointer;}
-  .live .cell.tap:hover, .live .cell.tap:focus-visible{border-color:var(--gold-soft); outline:none;}
   .alive-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:7px;}
   .alive{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 7px 7px 12px;}
   .alive .nm{font-weight:600; font-size:14px; min-width:0;}
@@ -275,7 +276,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-5';
+const PAGE_VERSION = '2026.11.26-v2-6';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -756,7 +757,6 @@ function s4(){
     <div class="live">
       <div class="cell"><div class="k">Tempo · ${hhmm(state.startedAt)}</div><div class="v" id="clock">${elapsedTxt(state.startedAt)}</div></div>
       <div class="cell"><div class="k">Na mesa</div><div class="v gold">${alive.length}<span style="font-size:12px; color:var(--text-muted);">/${total}</span></div></div>
-      <div class="cell ${open?'tap':''}" id="prizeCell" ${open?'role="button" tabindex="0" title="Ajustar premiação"':''}><div class="k">Prêmios R$${open?' ✎':''}</div><div class="pz4">${[0,1,2,3].map(i=>`<span class="${i===0?'first':''}"><i>${i+1}º</i>${state.round.prizes[i] ? Number(state.round.prizes[i]).toLocaleString('pt-BR') : '—'}</span>`).join('')}</div></div>
     </div>
     ${entryBar}
     <div class="card fill">
@@ -789,20 +789,26 @@ function bind4(){
 
 /* --- Timer de blinds --- */
 function timerRunning(){ return state.step === 4 && started() && !state.endedAt && !!state.timer; }
+function prizeLine(){
+  const open = entriesOpen(), pr = state.round.prizes || [];
+  return `<div class="pzline ${open?'tap':''}" id="prizeCell" ${open?'role="button" tabindex="0" title="Ajustar premiação"':''}><span class="k">Prêmios R$${open?' ✎':''}</span>${[0,1,2,3].map(i=>`<span class="${i===0?'first':''}"><i>${i+1}º</i>${pr[i] ? Number(pr[i]).toLocaleString('pt-BR') : '—'}</span>`).join('')}</div>`;
+}
 function timerCard(){
-  const t = state.timer; if(!t) return '';
+  const t = state.timer; if(!t) return `<div class="timer">${prizeLine()}</div>`;
   const i = t.i, brk = !!BLINDS[i].brk, last = i === BLINDS.length-1;
   const next = last ? 'último nível' : (BLINDS[i+1].brk ? 'Intervalo' : `${lvlName(i+1)} · ${lvlBlinds(i+1)}`);
   const rem = remainingMs();
   if(brk) return `<div class="timer brk" id="timerCard">
-    <div class="t-top"><span class="t-lvl">Intervalo · timer parado</span><span class="t-next">Depois: ${escapeHtml(next)}</span></div>
+    <div class="t-top"><span class="t-lvl">Intervalo</span><span class="t-next">Depois: ${escapeHtml(next)}</span></div>
     <div class="t-main"><div class="t-blinds">${escapeHtml(BLINDS[i].brk)}</div><div class="t-clock up" id="tClock" title="Duração do intervalo até agora">${mmss(tNow() - t.at)}</div></div>
     <div class="t-ctrl brk"><button class="btn primary" id="tResume" type="button">▶ Retomar o jogo</button><button class="btn" id="tLevels" type="button">Níveis</button></div>
+    ${prizeLine()}
   </div>`;
   return `<div class="timer ${brk?'brk':''} ${t.pausedAt?'paused':''} ${rem<=60000 && !t.pausedAt?'warn':''}" id="timerCard">
     <div class="t-top"><span class="t-lvl">${lvlName(i)}${t.pausedAt?' · pausado':''}</span><span class="t-next">Próx.: ${escapeHtml(next)}</span></div>
     <div class="t-main"><div class="t-blinds">${escapeHtml(lvlBlinds(i))}</div><div class="t-clock" id="tClock">${mmss(rem)}</div></div>
     <div class="t-ctrl"><button class="btn" id="tPause" type="button">${t.pausedAt?'▶ Retomar':'⏸ Pausar'}</button><button class="btn" id="tMinus" type="button" aria-label="Menos 1 minuto">−1′</button><button class="btn" id="tPlus" type="button" aria-label="Mais 1 minuto">+1′</button><button class="btn" id="tLevels" type="button">Níveis</button></div>
+    ${prizeLine()}
   </div>`;
 }
 function bindTimer(){
