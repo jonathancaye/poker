@@ -244,7 +244,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-1';
+const PAGE_VERSION = '2026.11.26-v2-2';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -641,7 +641,7 @@ function bind3(){
     if(state.editPrizes){ readPrizeInputs(); state.editPrizes = false; render(); }
     if(!prizesOk()){ showToast('Preencha o buy-in e a premiação antes de iniciar.'); return; }
     const n = presentList().length;
-    confirmSheet('Iniciar a partida?', `O relógio começa agora com ${n} jogadores e não dá mais para voltar às etapas anteriores. Na tela da partida: <b>atrasados entram até o intervalo</b> (fim do nível 4); <b>remover jogador ou trocar de mesa</b> só até a 1ª eliminação.`, '▶ Iniciar partida', ()=>{
+    confirmSheet('Iniciar a partida?', `O relógio começa agora com ${n} jogadores e não dá mais para voltar às etapas anteriores. Na tela da partida, até o intervalo (fim do nível 4): <b>atrasados entram</b> e dá para <b>remover jogador ou trocar de mesa</b>.`, '▶ Iniciar partida', ()=>{
       state.roundPlayers = presentList().map(p=>({name:p.name, guest:!!p.guest}));
       state.eliminatedOrder = []; state.elimInfo = {}; state.endedAt = null;
       state.startedAt = isoLocal();
@@ -661,7 +661,7 @@ function readPrizeInputs(){
 /* Entradas de atrasados: até o intervalo (fim do nível 4 = 4 × 15 min). Enquanto não há timer de blinds,
    o app só avisa quando passa 1h de jogo; quem encerra as entradas é o operador. */
 const BREAK_AFTER_MIN = 60;
-function listLocked(){ return state.eliminatedOrder.length > 0; }  // remover / trocar de mesa: só até a 1ª eliminação
+function listLocked(){ return !!state.entriesClosedAt; }  // entrar, remover e trocar de mesa: até encerrar as entradas (intervalo)
 function entriesOpen(){ return started() && !state.entriesClosedAt; }
 function elapsedMin(){ return state.startedAt ? (Date.now() - new Date(state.startedAt)) / 60000 : 0; }
 function inRound(name){ const k = name.toLowerCase(); return state.roundPlayers.some(p=>p.name.toLowerCase()===k); }
@@ -782,22 +782,24 @@ function addLate(p, t){
   if(ask) prizeChoiceSheet();
 }
 
-/* --- Ajustes até a 1ª eliminação --- */
+/* --- Ajustes até o intervalo --- */
 function playerSheet(name){
-  if(listLocked()){ showToast('Já houve eliminação: a lista está travada.'); return; }
+  if(listLocked()){ showToast('Entradas encerradas: a lista está travada.'); return; }
   const p = roundPlayer(name); if(!p) return;
   const t = tableOf(name);
   openSheet(`<h3>${escapeHtml(name)}${p.guest?' <span class="guest-tag">Conv.</span>':''}</h3>
-    <p>${t >= 0 ? `Mesa ${t+1}` : 'Sem mesa'}${p.joinedAt ? ` · chegou às ${hhmm(p.joinedAt)}` : ''}. Ajustes liberados até a 1ª eliminação.</p>
+    <p>${t >= 0 ? `Mesa ${t+1}` : 'Sem mesa'}${p.joinedAt ? ` · chegou às ${hhmm(p.joinedAt)}` : ''}. Ajustes liberados até encerrar as entradas (intervalo).</p>
     <div class="row" style="margin-bottom:10px;"><button class="btn" id="mv" type="button" style="flex:1;">Trocar de mesa</button><button class="btn danger" id="rm" type="button" style="flex:1;">Remover da rodada</button></div>
     <button class="btn ghost" id="cancelSheet" type="button" style="width:100%;">Cancelar</button>`);
   document.getElementById('mv').onclick = ()=> tableSheet(p, true);
-  document.getElementById('rm').onclick = ()=> confirmSheet(`Remover ${escapeHtml(name)}?`, 'Use se foi marcado por engano ou desistiu antes de jogar. Ele sai da rodada, da mesa e da conta da premiação.', 'Remover', ()=> removeFromRound(name));
+  document.getElementById('rm').onclick = ()=> confirmSheet(`Remover ${escapeHtml(name)}?`, 'Use se foi marcado por engano ou desistiu. Ele sai da rodada, da mesa e da conta da premiação. Se ele jogou e perdeu as fichas, use <b>Eliminado</b>.', 'Remover', ()=> removeFromRound(name));
   document.getElementById('cancelSheet').onclick = closeSheet;
 }
 function removeFromRound(name){
-  if(listLocked()){ showToast('Já houve eliminação: a lista está travada.'); return; }
-  if(state.roundPlayers.length <= 2){ showToast('A rodada precisa de pelo menos 2 jogadores.'); return; }
+  if(listLocked()){ showToast('Entradas encerradas: a lista está travada.'); return; }
+  if(alivePlayers().length <= 2){ showToast('A rodada precisa de pelo menos 2 jogadores na mesa.'); return; }
+  const victim = Object.keys(state.elimInfo).find(k=>state.elimInfo[k] && state.elimInfo[k].by === name);
+  if(victim){ showToast(`${name} aparece como quem eliminou ${victim}. Corrija essa eliminação antes de remover.`); return; }
   const p = roundPlayer(name); if(!p) return;
   const oldN = state.roundPlayers.length;
   state.roundPlayers = state.roundPlayers.filter(x=>x.name!==name);
@@ -809,7 +811,7 @@ function removeFromRound(name){
   if(ask) prizeChoiceSheet();
 }
 function moveToTable(name, t){
-  if(listLocked()){ showToast('Já houve eliminação: a lista está travada.'); return; }
+  if(listLocked()){ showToast('Entradas encerradas: a lista está travada.'); return; }
   const from = tableOf(name); if(from === t) return;
   const seat = from >= 0 ? state.tables[from].find(s=>s.name===name) : null;
   if(from >= 0) state.tables[from] = state.tables[from].filter(s=>s.name!==name);
@@ -897,7 +899,6 @@ function whoSheet(name){
   const pos = alivePlayers().length;
   openSheet(`<h3>Quem eliminou ${escapeHtml(name)}?</h3>
     <p>Sai em <b>${pos}º lugar</b> agora (${hhmm(isoLocal())}).</p>
-    ${listLocked() ? '' : `<div class="banner">É a 1ª eliminação: depois dela <b>não dá mais para remover jogador nem trocar de mesa</b>.${entriesOpen() ? ' Atrasados continuam entrando até o intervalo.' : ''}</div>`}
     <div class="pick">${others.map(p=>`<button class="btn" type="button" data-by="${escapeHtml(p.name)}">${escapeHtml(p.name)}${p.guest?' <span class="guest-tag">Conv.</span>':''}</button>`).join('')}</div>
     <div class="row"><button class="btn ghost" type="button" data-by="" style="flex:1;">Não sei / pular</button><button class="btn ghost" id="cancelSheet" type="button" style="flex:1;">Cancelar</button></div>`);
   document.querySelectorAll('#overlay [data-by]').forEach(b=> b.addEventListener('click', ()=>{ closeSheet(); recordElimination(name, b.dataset.by || null); }));
