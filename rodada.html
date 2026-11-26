@@ -283,7 +283,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-2';
+const PAGE_VERSION = '2026.11.26-3';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -1192,7 +1192,7 @@ function tablesText(){
   const lines = [`🃏 *Pôker Clube · Rodada ${state.round.roundNumber}*`, `${n} jogadores · ${nT} ${plural(nT,'mesa','mesas')} · buy-in ${brl(state.round.buyIn)}`];
   state.tables.forEach((t,i)=>{
     lines.push('', `*MESA ${i+1}*`);
-    t.forEach(s=>{ const lb = short[s.label] || String(s.label).replace(/^Pos\.\s*/,'') + (/^Pos/.test(s.label)?'.':''); lines.push(`${lb.padEnd(3,' ')} ${niceName(s.name)}${s.guest?' (conv.)':''}`); });
+    t.forEach(s=>{ const lb = short[s.label] || String(s.label).replace(/^Pos\.\s*/,''); lines.push(`${niceName(s.name)} (${lb})${s.guest?' · conv.':''}`); });
   });
   lines.push('', 'Boa sorte a todos! ♠️');
   return lines.join('\n');
