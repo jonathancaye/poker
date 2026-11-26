@@ -69,7 +69,7 @@
   .card.fill{flex:1; min-height:0; display:flex; flex-direction:column;}
   .card .scroll{flex:1; min-height:0; overflow-y:auto; margin-right:-6px; padding-right:6px; -webkit-overflow-scrolling:touch;}
   .card h2{font-family:var(--f-display); font-size:16px; font-weight:600; margin:0;}
-  .card-head{flex:none; display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px;}
+  .card-head{flex:none; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
   .kv{display:grid; grid-template-columns:auto 1fr auto; gap:12px 14px; align-items:center;}
   .kv .k{font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted);}
   .kv .v{font-weight:600; font-size:15.5px; min-width:0;}
@@ -133,17 +133,23 @@
   .prize-edit label{display:block; font-family:var(--f-mono); font-size:10px; color:var(--text-muted); margin-bottom:3px; text-align:center;}
   .prize-edit input{padding:7px 4px; text-align:center; font-family:var(--f-mono); font-size:16px;}
   @media (max-width:400px){ .prize-edit{grid-template-columns:repeat(3,1fr);} }
-  .draw-ctrl{flex:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .draw-ctrl{flex:none; display:flex; align-items:stretch; gap:8px; margin-bottom:10px;}
+  .draw-ctrl .btn{height:40px; padding:0 12px; font-size:13.5px; display:flex; align-items:center; justify-content:center; gap:6px;}
+  .draw-ctrl #redraw{flex:1;}
+  .btn.wa{width:48px; flex:none; padding:0; color:#25D366; border-color:rgba(37,211,102,.55); background:rgba(37,211,102,.08);}
+  .btn.wa:hover{border-color:#25D366;}
+  .btn.wa.sent{color:#06210F; background:#25D366; border-color:#25D366;}
+  .btn.wa svg{width:20px; height:20px;}
   .numlist{margin:0; padding:0; list-style:none; columns:2; column-gap:16px; font-size:14px;}
   .numlist li{display:grid; grid-template-columns:26px 1fr; gap:4px; align-items:baseline; padding:4px 0; border-bottom:1px solid rgba(44,87,68,.5); break-inside:avoid;}
   .numlist .i{font-family:var(--f-mono); font-size:11.5px; color:var(--text-muted); text-align:right; padding-right:4px;}
   @media (max-width:360px){ .numlist{columns:1;} }
   .tables{display:grid; grid-template-columns:repeat(auto-fit, minmax(270px,1fr)); gap:8px;}
   .table-block{background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
-  .table-block h3{font-family:var(--f-display); font-size:14.5px; margin:0 0 6px; color:var(--gold-soft); font-weight:600;}
+  .table-block h3{font-family:var(--f-display); font-size:14.5px; margin:0 0 4px; color:var(--gold-soft); font-weight:600;}
   .table-block h3 small{font-family:var(--f-body); font-size:11.5px; color:var(--text-muted); font-weight:500;}
   .table-block ol{margin:0; padding:0; list-style:none; font-size:13.5px; display:flex; flex-direction:column;}
-  .table-block li{display:grid; grid-template-columns:62px 1fr; gap:6px; align-items:baseline; padding:2px 0; border-bottom:1px dashed rgba(44,87,68,.5);}
+  .table-block li{display:grid; grid-template-columns:62px 1fr; gap:6px; align-items:center; min-height:26px; padding:2px 0; border-bottom:1px dashed rgba(44,87,68,.5);}
   .table-block li:last-child{border-bottom:0;}
   .table-block li > span:last-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .table-block li .s{font-family:var(--f-mono); font-size:11px; color:var(--text-muted);}
@@ -277,7 +283,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-1';
+const PAGE_VERSION = '2026.11.26-2';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -464,6 +470,7 @@ function drawTables(){
   const tables = Array.from({length:numTables}, ()=>[]);
   ps.forEach((p,i)=> tables[i % numTables].push(p));
   // a ordem embaralhada já é a ordem dos assentos: o 1º é o Dealer, depois SB, BB, Pos. 1…
+  state.tablesSentAt = null;
   state.tables = tables.map(t=>{ const labels = getPositionLabels(t.length); return t.map((p,i)=>({name:p.name, guest:p.guest, label:labels[i]})); });
 }
 function ensurePrizes(){
@@ -673,14 +680,14 @@ function bind2(){
 /* ---------- 3. Conferência e sorteio ---------- */
 function s3(){
   ensurePrizes();
-  const ps = sortedPresent(); const nG = ps.filter(p=>p.guest).length; const nT = Math.ceil(ps.length/MAX_PER_TABLE);
+  const ps = sortedPresent(); const nG = ps.filter(p=>p.guest).length;
   return `<div class="screen">
     <div class="head"><p class="eyebrow">Etapa 3 de 5</p><h1>Conferência e sorteio</h1>
       <p class="lead">${ps.length} jogadores · ${ps.length-nG} ${plural(ps.length-nG,'membro','membros')}${nG?` + ${nG} ${plural(nG,'convidado','convidados')}`:''} · buy-in ${brl(state.round.buyIn)}</p></div>
     <div class="card fill">
       <div class="card-head"><h2>${state.tables ? 'Mesas sorteadas' : 'Confira a presença'}</h2><button class="link" id="fix" type="button">corrigir presença</button></div>
-      <div class="draw-ctrl"><span class="muted">Até ${MAX_PER_TABLE} por mesa → ${nT} ${plural(nT,'mesa','mesas')}</span>
-        ${state.tables ? '<button class="btn" id="redraw" type="button" style="margin-left:auto; padding:7px 12px; font-size:13px;">↻ Sortear de novo</button>' : ''}</div>
+      ${state.tables ? `<div class="draw-ctrl"><button class="btn" id="redraw" type="button">↻ Sortear de novo</button>
+        <button class="btn wa${state.tablesSentAt?' sent':''}" id="waTables" type="button" aria-label="Enviar mesas no WhatsApp" title="Enviar mesas no WhatsApp">${state.tablesSentAt ? '✓' : WA_ICON}</button></div>` : ''}
       <div class="scroll">${state.tables
         ? `<div class="tables">${state.tables.map((t,i)=>`<div class="table-block"><h3>Mesa ${i+1} <small>· ${t.length} ${plural(t.length,'jogador','jogadores')}</small></h3><ol>${t.map((s,j)=>`<li><span class="s ${j<3?'key':''}">${escapeHtml(s.label)}</span><span>${escapeHtml(s.name)}${s.guest?' <span class="guest-tag">Conv.</span>':''}</span></li>`).join('')}</ol></div>`).join('')}</div>`
         : `<ol class="numlist">${ps.map((p,i)=>`<li><span class="i">${i+1}</span><span>${escapeHtml(p.name)}${p.guest?' <span class="guest-tag">Conv.</span>':''}</span></li>`).join('')}</ol>`}</div>
@@ -693,6 +700,7 @@ function bind3(){
   document.getElementById('fix').onclick = ()=> go(2);
   const db = document.getElementById('drawBtn'); if(db) db.onclick = ()=>{ drawTables(); render(); showToast('Mesas sorteadas.'); };
   const rd = document.getElementById('redraw'); if(rd) rd.onclick = ()=>{ drawTables(); render(); showToast('Mesas sorteadas de novo.'); };
+  const wa = document.getElementById('waTables'); if(wa) wa.onclick = shareTables;
   const sb = document.getElementById('startBtn');
   if(sb) sb.onclick = ()=>{
     const n = presentList().length;
@@ -1170,6 +1178,33 @@ function downloadJson(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1500);
   showToast('Arquivo baixado.');
+}
+/* ---------- Mesas no WhatsApp ---------- */
+const WA_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 10h6M9 13.5h4"/></svg>';
+function niceName(n){
+  const t = String(n||'').trim();
+  if(t !== t.toUpperCase()) return t;   // já tem minúsculas: mantém como foi digitado
+  return t.toLowerCase().split(/\s+/).map((w,i)=> i>0 && /^(da|de|do|das|dos|e)$/.test(w) ? w : w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+function tablesText(){
+  const short = {'Dealer':'D'};
+  const n = (state.tables||[]).reduce((a,t)=>a+t.length,0), nT = (state.tables||[]).length;
+  const lines = [`🃏 *Pôker Clube · Rodada ${state.round.roundNumber}*`, `${n} jogadores · ${nT} ${plural(nT,'mesa','mesas')} · buy-in ${brl(state.round.buyIn)}`];
+  state.tables.forEach((t,i)=>{
+    lines.push('', `*MESA ${i+1}*`);
+    t.forEach(s=>{ const lb = short[s.label] || String(s.label).replace(/^Pos\.\s*/,'') + (/^Pos/.test(s.label)?'.':''); lines.push(`${lb.padEnd(3,' ')} ${niceName(s.name)}${s.guest?' (conv.)':''}`); });
+  });
+  lines.push('', 'Boa sorte a todos! ♠️');
+  return lines.join('\n');
+}
+async function shareTables(){
+  if(!state.tables) return;
+  const text = tablesText();
+  const done = ()=>{ state.tablesSentAt = isoLocal(); saveState(); render(); };
+  if(navigator.share){
+    try{ await navigator.share({ text }); done(); }
+    catch(e){ if(e && e.name === 'AbortError') return; window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank'); done(); }
+  } else { window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank'); done(); }
 }
 async function shareJson(){
   try{
