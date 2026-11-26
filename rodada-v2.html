@@ -278,7 +278,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-7';
+const PAGE_VERSION = '2026.11.26-v2-8';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -1057,6 +1057,8 @@ function recordElimination(name, by){
   const out = isoLocal();
   state.eliminatedOrder.push(name);
   state.elimInfo[name] = by ? { out, by } : { out };
+  // nível de blind em que saiu (no intervalo conta o nível que acabou de terminar)
+  if(state.timer) state.elimInfo[name].level = lvlNum(state.timer.i);
   if(alivePlayers().length === 1){
     state.endedAt = out;
     go(5); showToast(`${alivePlayers()[0].name} venceu a rodada!`);
@@ -1083,7 +1085,7 @@ function whoSheet(name){
 function allSheet(){
   const total = state.roundPlayers.length; const n = state.eliminatedOrder.length;
   const rows = [...state.eliminatedOrder].reverse().map((name,k)=>{ const info = state.elimInfo[name] || {};
-    return `<li><span class="pos">${total-n+1+k}º</span><span>${escapeHtml(name)}${info.by?` <span class="muted">· por ${escapeHtml(info.by)}</span>`:''}</span><span class="tm">${info.out?hhmm(info.out):''}</span></li>`; }).join('');
+    return `<li><span class="pos">${total-n+1+k}º</span><span>${escapeHtml(name)}${info.by?` <span class="muted">· por ${escapeHtml(info.by)}</span>`:''}</span><span class="tm">${info.out?hhmm(info.out):''}${info.level?` · N${info.level}`:''}</span></li>`; }).join('');
   openSheet(`<h3>Eliminações (${n})</h3><ol class="out-list" style="margin-bottom:14px;">${rows}</ol><button class="btn ghost" id="cancelSheet" type="button" style="width:100%;">Fechar</button>`);
   document.getElementById('cancelSheet').onclick = closeSheet;
 }
@@ -1095,7 +1097,7 @@ function finalRows(){
     const pos = i+1; let pts = null;
     if(!p.guest){ memberRank++; pts = pointsForPosition(memberRank); }
     const info = state.elimInfo[p.name] || {};
-    return { ...p, pos, pts, prize: pos<=4 ? (state.round.prizes[pos-1]||0) : 0, out: info.out || null, by: info.by || null };
+    return { ...p, pos, pts, prize: pos<=4 ? (state.round.prizes[pos-1]||0) : 0, out: info.out || null, by: info.by || null, level: info.level || null };
   });
 }
 function buildExport(){
@@ -1105,6 +1107,7 @@ function buildExport(){
     const info = state.elimInfo[p.name];
     if(info && info.out) e.out = info.out;
     if(info && info.by) e.by = info.by;
+    if(info && info.level) e.level = info.level;
     return e;
   });
   const round = { roundNumber: Number(state.round.roundNumber), buyIn: Number(state.round.buyIn), prizes: [0,1,2,3].map(i=>Number(state.round.prizes[i])||0) };
@@ -1133,7 +1136,7 @@ function s5(){
       <tbody>${f.map(e=>`<tr><td>${chipBadge(e.pos)}</td>
         <td><b>${escapeHtml(e.name)}</b>${e.guest?' <span class="guest-tag">Conv.</span>':''}${e.joinedAt?` <span class="late-tag">chegou ${hhmm(e.joinedAt)}</span>`:''}${e.by?`<div class="muted" style="font-size:11px;">por ${escapeHtml(e.by)}</div>`:''}</td>
         <td class="num">${e.pts===null?'—':e.pts}</td><td class="num ${e.prize?'prize-v':''}">${e.prize?brl(e.prize):''}</td>
-        <td class="num muted">${e.out?hhmm(e.out):'—'}</td></tr>`).join('')}</tbody></table></div>
+        <td class="num muted">${e.out?hhmm(e.out):'—'}${e.level?`<div style="font-size:10.5px;">nível ${e.level}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
       <p class="lead small" style="flex:none; margin-top:8px;">Convidados não pontuam; os membros abaixo deles sobem na contagem de pontos.</p></div>
   </div>`;
 }
