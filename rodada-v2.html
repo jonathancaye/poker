@@ -178,6 +178,10 @@
   .timer.brk .t-lvl, .timer.brk .t-clock{color:var(--bronze);}
   .timer.brk .t-blinds{font-family:var(--f-body); font-size:15px; font-weight:600; white-space:normal; color:#E3A87A;}
   .timer.warn .t-clock{color:var(--red-soft);}
+  .timer .t-clock.up{font-size:28px; opacity:.85;}
+  .timer .t-ctrl.brk{grid-template-columns:1fr auto;}
+  .timer .t-ctrl.brk .btn.primary{font-size:15px; padding:10px;}
+  .timer .t-ctrl.brk .btn:last-child{padding:7px 14px;}
   .timer.paused .t-clock{opacity:.45;}
   .timer .t-ctrl{display:grid; grid-template-columns:1.6fr 1fr 1fr 1.2fr; gap:6px;}
   .timer .t-ctrl .btn{padding:7px 6px; font-size:13px;}
@@ -267,7 +271,7 @@
 
 <script>
 /* ---------- Versão deste arquivo (atualizar manualmente a cada upload) ---------- */
-const PAGE_VERSION = '2026.11.26-v2-3';
+const PAGE_VERSION = '2026.11.26-v2-4';
 
 /* ---------- Regras ---------- */
 const POS_POINTS = [26,19,16,13,11,9,7,5,3,2];
@@ -286,13 +290,12 @@ const PRIZE_TABLE = {
 const STEPS = ['Abertura','Presença','Sorteio','Partida','Fechamento'];
 
 /* ---------- Estrutura de blinds do clube ---------- */
-const BREAK_MIN = 10; // duração dos intervalos (a confirmar)
 const BLINDS = [
   {sb:100, bb:200, min:15}, {sb:200, bb:400, min:15}, {sb:400, bb:800, min:15}, {sb:500, bb:1000, min:15},
-  {brk:'Retirar fichas de 100 + ADD ON', min:BREAK_MIN},
+  {brk:'Retirar fichas de 100 + ADD ON'},
   {sb:1000, bb:2000, min:15}, {sb:1500, bb:3000, min:15}, {sb:2000, bb:4000, min:15}, {sb:2500, bb:5000, min:15},
   {sb:3000, bb:6000, min:15}, {sb:4000, bb:8000, min:15}, {sb:5000, bb:10000, min:15}, {sb:7500, bb:15000, min:15},
-  {brk:'Retirar fichas de 500', min:BREAK_MIN},
+  {brk:'Retirar fichas de 500'},
   {sb:10000, bb:20000, min:12}, {sb:15000, bb:30000, min:12}, {sb:20000, bb:40000, min:12},
   {sb:30000, bb:60000, min:12}, {sb:40000, bb:80000, min:12}, {sb:50000, bb:100000, min:12}
 ];
@@ -301,7 +304,8 @@ function fmtChip(v){ return v >= 1000 ? (v/1000).toLocaleString('pt-BR') + 'k' :
 function lvlNum(i){ return BLINDS.slice(0, i+1).filter(b=>!b.brk).length; }
 function lvlName(i){ return BLINDS[i].brk ? 'Intervalo' : `Nível ${lvlNum(i)}`; }
 function lvlBlinds(i){ const b = BLINDS[i]; return b.brk ? b.brk : `${fmtChip(b.sb)} / ${fmtChip(b.bb)}`; }
-function lvlDur(i){ return BLINDS[i].min * 60000; }
+// intervalo não tem duração: o timer para e só volta com "Retomar o jogo"
+function lvlDur(i){ return BLINDS[i].brk ? Infinity : BLINDS[i].min * 60000; }
 /* Timer: "at" = início do nível atual em ms, já descontadas as pausas. Calculado pelo relógio, não por contagem:
    recarregar a página ou bloquear o celular não perde o tempo. */
 function newTimer(at){ return { i:0, at, pausedAt:null }; }
@@ -786,6 +790,11 @@ function timerCard(){
   const i = t.i, brk = !!BLINDS[i].brk, last = i === BLINDS.length-1;
   const next = last ? 'último nível' : (BLINDS[i+1].brk ? 'Intervalo' : `${lvlName(i+1)} · ${lvlBlinds(i+1)}`);
   const rem = remainingMs();
+  if(brk) return `<div class="timer brk" id="timerCard">
+    <div class="t-top"><span class="t-lvl">Intervalo · timer parado</span><span class="t-next">Depois: ${escapeHtml(next)}</span></div>
+    <div class="t-main"><div class="t-blinds">${escapeHtml(BLINDS[i].brk)}</div><div class="t-clock up" id="tClock" title="Duração do intervalo até agora">${mmss(tNow() - t.at)}</div></div>
+    <div class="t-ctrl brk"><button class="btn primary" id="tResume" type="button">▶ Retomar o jogo</button><button class="btn" id="tLevels" type="button">Níveis</button></div>
+  </div>`;
   return `<div class="timer ${brk?'brk':''} ${t.pausedAt?'paused':''} ${rem<=60000 && !t.pausedAt?'warn':''}" id="timerCard">
     <div class="t-top"><span class="t-lvl">${lvlName(i)}${t.pausedAt?' · pausado':''}</span><span class="t-next">Próx.: ${escapeHtml(next)}</span></div>
     <div class="t-main"><div class="t-blinds">${escapeHtml(lvlBlinds(i))}</div><div class="t-clock" id="tClock">${mmss(rem)}</div></div>
@@ -795,6 +804,9 @@ function timerCard(){
 function bindTimer(){
   if(!state.timer) return;
   const t = state.timer;
+  document.getElementById('tLevels').onclick = levelsSheet;
+  const rs = document.getElementById('tResume');
+  if(rs){ rs.onclick = resumeFromBreak; return; }
   document.getElementById('tPause').onclick = ()=>{
     if(t.pausedAt){ t.at += Date.now() - t.pausedAt; t.pausedAt = null; showToast('Timer retomado.'); }
     else { t.pausedAt = Date.now(); showToast('Timer pausado.'); }
@@ -802,12 +814,17 @@ function bindTimer(){
   };
   document.getElementById('tPlus').onclick = ()=>{ t.at = Math.min(t.at + 60000, tNow()); render(); };
   document.getElementById('tMinus').onclick = ()=>{ t.at -= 60000; const n = advanceTimer(); render(); if(n) levelChanged(); };
-  document.getElementById('tLevels').onclick = levelsSheet;
+}
+function resumeFromBreak(){
+  const t = state.timer; if(!BLINDS[t.i].brk) return;
+  if(t.i >= BLINDS.length-1) return;
+  t.i++; t.at = Date.now(); t.pausedAt = null;
+  render(); levelChanged();
 }
 function levelsSheet(){
   const cur = state.timer.i;
   const rows = BLINDS.map((b,i)=> b.brk
-    ? `<button class="lv-row brk ${i===cur?'cur':''}" type="button" data-lv="${i}"><span>Intervalo</span><span class="lv-note">${escapeHtml(b.brk)}</span><span>${b.min}′</span></button>`
+    ? `<button class="lv-row brk ${i===cur?'cur':''}" type="button" data-lv="${i}"><span>Intervalo</span><span class="lv-note">${escapeHtml(b.brk)}</span><span>—</span></button>`
     : `<button class="lv-row ${i===cur?'cur':''}" type="button" data-lv="${i}"><span>${lvlNum(i)}</span><span>${fmtChip(b.sb)}</span><span>${fmtChip(b.bb)}</span><span>${b.min}′</span></button>`).join('');
   openSheet(`<h3>Selecionar nível</h3><p>Toque num nível para ir direto para ele; o tempo do nível recomeça.</p>
     <div class="lv-head"><span>#</span><span>Small</span><span>Big</span><span>Tempo</span></div>
@@ -817,6 +834,7 @@ function levelsSheet(){
   document.querySelectorAll('#overlay [data-lv]').forEach(b=> b.addEventListener('click', ()=>{
     const i = +b.dataset.lv; const t = state.timer;
     t.i = i; t.at = tNow();
+    if(BLINDS[i].brk){ t.at = Date.now(); t.pausedAt = null; }
     closeSheet(); render(); showToast(`${lvlName(i)}${BLINDS[i].brk ? '' : ' · ' + lvlBlinds(i)}`);
     if(i >= FIRST_BREAK) maybeAskBreak();
   }));
@@ -827,6 +845,7 @@ function timerTick(){
   const n = advanceTimer();
   if(n){ saveState(); render(); levelChanged(); return; }
   const el = document.getElementById('tClock'); if(!el) return;
+  if(BLINDS[state.timer.i].brk){ el.textContent = mmss(tNow() - state.timer.at); return; }
   const rem = remainingMs();
   el.textContent = mmss(rem);
   const card = document.getElementById('timerCard');
