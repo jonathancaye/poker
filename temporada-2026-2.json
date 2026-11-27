@@ -1,0 +1,1688 @@
+{
+  "rounds": [
+    {
+      "id": "r178399147785770d7",
+      "roundNumber": 1,
+      "buyIn": 100,
+      "prizes": [
+        400,
+        250,
+        150,
+        0
+      ],
+      "standings": [
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r178399163770472b9",
+      "roundNumber": 2,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        400,
+        250,
+        0
+      ],
+      "standings": [
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "CHARLES DE SOUZA",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1784287646229980d",
+      "roundNumber": 3,
+      "buyIn": 100,
+      "prizes": [
+        600,
+        450,
+        250,
+        100
+      ],
+      "standings": [
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "JEAN PIERRE",
+          "guest": false
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "CHARLES DE SOUZA",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1785202868577c5f3",
+      "roundNumber": 4,
+      "buyIn": 100,
+      "prizes": [
+        500,
+        300,
+        200,
+        0
+      ],
+      "standings": [
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r17855461219207792",
+      "roundNumber": 5,
+      "buyIn": 100,
+      "prizes": [
+        600,
+        350,
+        250,
+        0
+      ],
+      "standings": [
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "XANDO",
+          "guest": true
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "FOGUINHO",
+          "guest": true
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r17861269848421a49",
+      "roundNumber": 6,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        400,
+        250,
+        0
+      ],
+      "standings": [
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "RAFA",
+          "guest": true
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r17867082198258c16",
+      "roundNumber": 7,
+      "buyIn": 100,
+      "prizes": [
+        450,
+        270,
+        180,
+        0
+      ],
+      "standings": [
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1787314356260dbbc",
+      "roundNumber": 8,
+      "buyIn": 100,
+      "prizes": [
+        600,
+        350,
+        250,
+        0
+      ],
+      "standings": [
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "ODILON",
+          "guest": true
+        },
+        {
+          "name": "XANDO",
+          "guest": true
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "NILTON",
+          "guest": true
+        }
+      ]
+    },
+    {
+      "id": "r1788230167124f22e",
+      "roundNumber": 9,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        400,
+        250,
+        0
+      ],
+      "standings": [
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "RAFA LIPPMANN",
+          "guest": true
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r17885234400391a0c",
+      "roundNumber": 10,
+      "buyIn": 100,
+      "prizes": [
+        550,
+        350,
+        200,
+        0
+      ],
+      "standings": [
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "DEIVID",
+          "guest": true
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI",
+          "guest": true
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1789132474680a8db",
+      "roundNumber": 11,
+      "buyIn": 100,
+      "prizes": [
+        750,
+        450,
+        300,
+        100
+      ],
+      "standings": [
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VANDI",
+          "guest": true
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "XANDÃO",
+          "guest": true
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false
+        },
+        {
+          "name": "PERUCA",
+          "guest": true
+        },
+        {
+          "name": "JEAN PIERRE",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "GAUCHO",
+          "guest": true
+        },
+        {
+          "name": "DAVID",
+          "guest": true
+        }
+      ]
+    },
+    {
+      "id": "r1789755067765b3eb",
+      "roundNumber": 12,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        400,
+        250,
+        100
+      ],
+      "standings": [
+        {
+          "name": "RAFINHA",
+          "guest": true
+        },
+        {
+          "name": "FOGUINHO",
+          "guest": true
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VANDI",
+          "guest": true
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1790336684541497c",
+      "roundNumber": 13,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        400,
+        250,
+        100
+      ],
+      "standings": [
+        {
+          "name": "GAUCHO",
+          "guest": true
+        },
+        {
+          "name": "JEAN PIERRE",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "VANDI",
+          "guest": true
+        },
+        {
+          "name": "DAVID",
+          "guest": true
+        }
+      ]
+    },
+    {
+      "id": "r17909582981393045",
+      "roundNumber": 14,
+      "buyIn": 100,
+      "prizes": [
+        800,
+        450,
+        350,
+        100
+      ],
+      "standings": [
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        },
+        {
+          "name": "JEAN PIERRE",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r179158025313431ef",
+      "roundNumber": 15,
+      "buyIn": 100,
+      "prizes": [
+        750,
+        450,
+        300,
+        100
+      ],
+      "standings": [
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false
+        },
+        {
+          "name": "RAFAEL",
+          "guest": true
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false
+        },
+        {
+          "name": "ODILON JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r17921780592990bf0",
+      "roundNumber": 16,
+      "buyIn": 100,
+      "prizes": [
+        600,
+        350,
+        250,
+        0
+      ],
+      "standings": [
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "PERUCA",
+          "guest": true
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false
+        },
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1792758595143df20",
+      "roundNumber": 17,
+      "buyIn": 100,
+      "prizes": [
+        500,
+        300,
+        200,
+        0
+      ],
+      "standings": [
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false
+        },
+        {
+          "name": "Peruca",
+          "guest": true
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false
+        }
+      ]
+    },
+    {
+      "id": "r1793365567497b8c3",
+      "roundNumber": 18,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        600,
+        350,
+        100
+      ],
+      "standings": [
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false,
+          "out": "2026-10-30T10:05:09-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false,
+          "out": "2026-10-30T10:04:59-03:00"
+        },
+        {
+          "name": "CLEITO TELLES",
+          "guest": false,
+          "out": "2026-10-30T10:04:56-03:00"
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false,
+          "out": "2026-10-30T10:04:48-03:00"
+        },
+        {
+          "name": "EDWARD LOPES",
+          "guest": false,
+          "out": "2026-10-30T10:04:44-03:00"
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false,
+          "out": "2026-10-30T10:04:41-03:00"
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false,
+          "out": "2026-10-30T10:04:38-03:00"
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false,
+          "out": "2026-10-30T10:04:32-03:00"
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false,
+          "out": "2026-10-30T10:04:28-03:00"
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false,
+          "out": "2026-10-30T10:04:21-03:00"
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false,
+          "out": "2026-10-30T10:04:16-03:00"
+        },
+        {
+          "name": "JARIO",
+          "guest": true,
+          "out": "2026-10-30T10:04:11-03:00"
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false,
+          "out": "2026-10-30T10:04:06-03:00"
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false,
+          "out": "2026-10-30T10:04:00-03:00"
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false,
+          "out": "2026-10-30T10:03:55-03:00"
+        },
+        {
+          "name": "ODILON JUNIOR",
+          "guest": false
+        }
+      ],
+      "startedAt": "2026-10-30T10:03:36-03:00",
+      "endedAt": "2026-10-30T10:05:09-03:00"
+    },
+    {
+      "id": "r1793967021085584d",
+      "roundNumber": 19,
+      "buyIn": 100,
+      "prizes": [
+        750,
+        450,
+        300,
+        100
+      ],
+      "startedAt": "2026-11-06T00:39:51-03:00",
+      "endedAt": "2026-11-06T00:42:01-03:00",
+      "standings": [
+        {
+          "name": "ODILON JUNIOR",
+          "guest": false
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false,
+          "out": "2026-11-06T00:42:01-03:00"
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false,
+          "out": "2026-11-06T00:41:59-03:00"
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false,
+          "out": "2026-11-06T00:41:57-03:00"
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false,
+          "out": "2026-11-06T00:41:54-03:00"
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false,
+          "out": "2026-11-06T00:41:45-03:00"
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false,
+          "out": "2026-11-06T00:41:42-03:00"
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false,
+          "out": "2026-11-06T00:41:35-03:00"
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false,
+          "out": "2026-11-06T00:41:31-03:00"
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false,
+          "out": "2026-11-06T00:41:24-03:00"
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false,
+          "out": "2026-11-06T00:41:19-03:00"
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false,
+          "out": "2026-11-06T00:41:13-03:00"
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false,
+          "out": "2026-11-06T00:41:04-03:00"
+        },
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false,
+          "out": "2026-11-06T00:40:57-03:00"
+        },
+        {
+          "name": "CLEITO TELLES",
+          "guest": false,
+          "out": "2026-11-06T00:40:46-03:00"
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false,
+          "out": "2026-11-06T00:40:36-03:00"
+        }
+      ]
+    },
+    {
+      "id": "r17948272681740b16",
+      "roundNumber": 20,
+      "buyIn": 100,
+      "prizes": [
+        800,
+        450,
+        350,
+        100
+      ],
+      "startedAt": "2026-11-12T21:44:31-03:00",
+      "endedAt": "2026-11-13T00:14:35-03:00",
+      "standings": [
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false,
+          "out": "2026-11-13T00:14:35-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false,
+          "out": "2026-11-13T00:03:08-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false,
+          "out": "2026-11-13T00:02:48-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false,
+          "out": "2026-11-13T00:02:45-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "MARCIONEI DA CUNHA",
+          "guest": false,
+          "out": "2026-11-12T23:54:06-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false,
+          "out": "2026-11-12T23:50:55-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false,
+          "out": "2026-11-12T23:47:29-03:00",
+          "by": "VANDERLEI DE SOUZA"
+        },
+        {
+          "name": "JEAN PIERRE",
+          "guest": false,
+          "out": "2026-11-12T23:47:23-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false,
+          "out": "2026-11-12T23:47:17-03:00",
+          "by": "MARCIONEI DA CUNHA"
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false,
+          "out": "2026-11-12T23:47:02-03:00",
+          "by": "VINICIUS TOMELIN"
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false,
+          "out": "2026-11-12T22:32:20-03:00",
+          "by": "JEFERSON MONTAGNA"
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false,
+          "out": "2026-11-12T22:20:07-03:00",
+          "by": "VANDERLEI DE SOUZA"
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false,
+          "out": "2026-11-12T22:08:29-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false,
+          "out": "2026-11-12T22:08:23-03:00",
+          "by": "DAVID PEREIRA"
+        },
+        {
+          "name": "CLEITO TELLES",
+          "guest": false,
+          "out": "2026-11-12T21:56:16-03:00",
+          "by": "ETTI HILLER"
+        },
+        {
+          "name": "FABIANO MACHADO",
+          "guest": false,
+          "out": "2026-11-12T21:53:54-03:00",
+          "by": "VANDERLEI RAZINI"
+        }
+      ]
+    },
+    {
+      "id": "r1795432964688168e",
+      "roundNumber": 21,
+      "buyIn": 100,
+      "prizes": [
+        900,
+        500,
+        400,
+        100
+      ],
+      "startedAt": "2026-11-19T22:07:10-03:00",
+      "endedAt": "2026-11-20T01:03:58-03:00",
+      "standings": [
+        {
+          "name": "RAFAEL GAUCHE",
+          "guest": false
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false,
+          "out": "2026-11-20T01:03:58-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false,
+          "out": "2026-11-20T01:03:54-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false,
+          "out": "2026-11-20T00:44:17-03:00",
+          "by": "JEFERSON MONTAGNA"
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false,
+          "out": "2026-11-20T00:20:08-03:00",
+          "by": "JEAN HOFFMANN"
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false,
+          "out": "2026-11-20T00:09:11-03:00",
+          "by": "JEFERSON MONTAGNA"
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false,
+          "out": "2026-11-19T23:56:40-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "FABRICIO AVI",
+          "guest": false,
+          "out": "2026-11-19T23:44:05-03:00",
+          "by": "FERNANDO MUPPET"
+        },
+        {
+          "name": "CLEITO TELLES",
+          "guest": false,
+          "out": "2026-11-19T23:34:37-03:00",
+          "by": "RAFAEL GAUCHE"
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false,
+          "out": "2026-11-19T23:18:30-03:00",
+          "by": "JEAN HOFFMANN"
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false,
+          "out": "2026-11-19T23:02:51-03:00",
+          "by": "JEFERSON MONTAGNA"
+        },
+        {
+          "name": "ODILON JUNIOR",
+          "guest": false,
+          "out": "2026-11-19T22:56:17-03:00",
+          "by": "FERNANDO MUPPET"
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false,
+          "out": "2026-11-19T22:49:41-03:00",
+          "by": "NILSON TOMELIN"
+        },
+        {
+          "name": "JEAN PIERRE",
+          "guest": false,
+          "out": "2026-11-19T22:47:49-03:00",
+          "by": "VINICIUS TOMELIN"
+        },
+        {
+          "name": "VANDERLEI DE SOUZA",
+          "guest": false,
+          "out": "2026-11-19T22:43:02-03:00",
+          "by": "VANDERLEI RAZINI"
+        },
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false,
+          "out": "2026-11-19T22:33:31-03:00",
+          "by": "FERNANDO MUPPET"
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false,
+          "out": "2026-11-19T22:27:04-03:00",
+          "by": "CLEITO TELLES"
+        },
+        {
+          "name": "DAVID PEREIRA",
+          "guest": false,
+          "out": "2026-11-19T22:24:59-03:00",
+          "by": "FERNANDO MUPPET"
+        },
+        {
+          "name": "CHARLES DE SOUZA",
+          "guest": false,
+          "out": "2026-11-19T22:17:53-03:00",
+          "by": "RAFAEL GAUCHE"
+        }
+      ]
+    },
+    {
+      "id": "r1795800425472b353",
+      "roundNumber": 22,
+      "buyIn": 100,
+      "prizes": [
+        650,
+        400,
+        250,
+        0
+      ],
+      "startedAt": "2026-11-26T20:17:28-03:00",
+      "endedAt": "2026-11-27T00:24:23-03:00",
+      "standings": [
+        {
+          "name": "GABRIEL CANTARELLI",
+          "guest": false,
+          "joinedAt": "2026-11-26T20:17:40-03:00"
+        },
+        {
+          "name": "JULIANO BORGES",
+          "guest": false,
+          "out": "2026-11-27T00:24:23-03:00",
+          "by": "GABRIEL CANTARELLI",
+          "level": 14
+        },
+        {
+          "name": "NILSON TOMELIN",
+          "guest": false,
+          "out": "2026-11-27T00:20:45-03:00",
+          "by": "GABRIEL CANTARELLI",
+          "level": 14
+        },
+        {
+          "name": "VINICIUS TOMELIN",
+          "guest": false,
+          "out": "2026-11-27T00:17:46-03:00",
+          "by": "JULIANO BORGES",
+          "level": 14
+        },
+        {
+          "name": "VANDERLEI RAZINI",
+          "guest": false,
+          "out": "2026-11-27T00:17:43-03:00",
+          "by": "VINICIUS TOMELIN",
+          "level": 14,
+          "joinedAt": "2026-11-26T20:39:36-03:00"
+        },
+        {
+          "name": "CLEITO TELLES",
+          "guest": false,
+          "out": "2026-11-26T23:59:38-03:00",
+          "by": "GABRIEL CANTARELLI",
+          "level": 13
+        },
+        {
+          "name": "JEFERSON MONTAGNA",
+          "guest": false,
+          "out": "2026-11-26T23:59:32-03:00",
+          "by": "VINICIUS TOMELIN",
+          "level": 13
+        },
+        {
+          "name": "LEANDRO ANGELO",
+          "guest": false,
+          "out": "2026-11-26T23:33:21-03:00",
+          "by": "GABRIEL CANTARELLI",
+          "level": 11
+        },
+        {
+          "name": "FERNANDO MUPPET",
+          "guest": false,
+          "out": "2026-11-26T23:33:16-03:00",
+          "by": "LEANDRO ANGELO",
+          "level": 11
+        },
+        {
+          "name": "JONATHAN CAYE",
+          "guest": false,
+          "out": "2026-11-26T22:16:42-03:00",
+          "by": "GABRIEL CANTARELLI",
+          "level": 7
+        },
+        {
+          "name": "ETTI HILLER",
+          "guest": false,
+          "out": "2026-11-26T22:13:11-03:00",
+          "by": "VANDERLEI RAZINI",
+          "level": 7
+        },
+        {
+          "name": "JEAN HOFFMANN",
+          "guest": false,
+          "out": "2026-11-26T22:04:59-03:00",
+          "by": "VINICIUS TOMELIN",
+          "level": 6
+        },
+        {
+          "name": "AMANDIO JUNIOR",
+          "guest": false,
+          "out": "2026-11-26T21:59:43-03:00",
+          "by": "VANDERLEI RAZINI",
+          "level": 6
+        }
+      ]
+    }
+  ],
+  "players": [
+    "ETTI HILLER",
+    "VANDERLEI RAZINI",
+    "AMANDIO JUNIOR",
+    "JONATHAN CAYE",
+    "FERNANDO MUPPET",
+    "NILSON TOMELIN",
+    "FABIANO MACHADO",
+    "JEAN HOFFMANN",
+    "VINICIUS TOMELIN",
+    "LEANDRO ANGELO",
+    "CHARLES DE SOUZA",
+    "JEFERSON MONTAGNA",
+    "GABRIEL CANTARELLI",
+    "EDWARD LOPES",
+    "FABRICIO AVI",
+    "JEAN PIERRE",
+    "JULIANO BORGES",
+    "MARCIONEI DA CUNHA",
+    "RAFAEL GAUCHE",
+    "ODILON JUNIOR",
+    "VANDERLEI DE SOUZA",
+    "DAVID PEREIRA",
+    "CLEITO TELLES"
+  ],
+  "totalRounds": 22,
+  "roundDates": {
+    "1": "2026-07-02",
+    "2": "2026-07-09",
+    "3": "2026-07-16",
+    "4": "2026-07-23",
+    "5": "2026-07-30",
+    "6": "2026-08-06",
+    "7": "2026-08-13",
+    "8": "2026-08-20",
+    "9": "2026-08-27",
+    "10": "2026-09-03",
+    "11": "2026-09-10",
+    "12": "2026-09-17",
+    "13": "2026-09-24",
+    "14": "2026-10-01",
+    "15": "2026-10-08",
+    "16": "2026-10-15",
+    "17": "2026-10-22",
+    "18": "2026-10-29",
+    "19": "2026-11-05",
+    "20": "2026-11-12",
+    "21": "2026-11-19",
+    "22": "2026-11-26"
+  },
+  "topPositions": 4,
+  "publishedAt": "2026-11-27T17:29:29.623Z",
+  "roundOrganizers": {
+    "16": "FABRICIO AVI",
+    "17": "FERNANDO MUPPET",
+    "18": "JEAN HOFFMANN",
+    "19": "JEAN HOFFMANN",
+    "20": "JEAN PIERRE",
+    "21": "CHARLES DE SOUZA",
+    "22": "JEFERSON MONTAGNA"
+  },
+  "season": {
+    "id": "2026-2",
+    "label": "Temporada 2026/2"
+  },
+  "final": true,
+  "closedAt": "2026-11-27T17:29:29.623Z"
+}
