@@ -319,7 +319,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.02-2';
+const PAGE_VERSION = '2026.12.02-3';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -440,7 +440,7 @@ function blankRound(keep){
     step:1, maxStep:1, closed:false, eventId:newEventId(), date:todayIso(),
     cfg,
     participants: (keep.publishedPlayers||[]).map(name=>({name, guest:false, present:false})),
-    tables:null, roundPlayers:[], eliminatedOrder:[], elimInfo:{}, startedAt:null, endedAt:null, entriesClosedAt:null, timer:null,
+    tables:null, roundPlayers:[], eliminatedOrder:[], elimInfo:{}, paid:{}, startedAt:null, endedAt:null, entriesClosedAt:null, timer:null,
     round:{ prizes:null, prizesFor:null, prizesManual:false },
     publishedPlayers: keep.publishedPlayers || []
   };
@@ -469,6 +469,7 @@ function normalizeState(raw){
   Object.values(s.elimInfo).forEach(v=>{ if(v && !Array.isArray(v.killers)) v.killers = []; });
   ['startedAt','endedAt','entriesClosedAt'].forEach(k=>{ if(typeof s[k] !== 'string') s[k] = null; });
   s.round.prizesManual = !!s.round.prizesManual;
+  if(!s.paid || typeof s.paid !== 'object' || Array.isArray(s.paid)) s.paid = {};
   setBlinds(s.cfg.blinds);
   const t = s.timer;
   if(!t || typeof t !== 'object' || !Number.isInteger(t.i) || typeof t.at !== 'number') s.timer = null;
@@ -925,7 +926,7 @@ function s4(){
     </div>
     ${entryBar}
     <div class="card fill">
-      <div class="card-head"><div><h2 style="display:inline;">Ainda jogando</h2> <span class="muted" style="margin-left:6px;">${sub}</span></div><button class="link" id="viewTables" type="button">mesas</button></div>
+      <div class="card-head"><div><h2 style="display:inline;">Ainda jogando</h2> <span class="muted" style="margin-left:6px;">${sub}</span></div><div><button class="link" id="viewExtrato" type="button">extrato</button><button class="link" id="viewTables" type="button">mesas</button></div></div>
       <div class="scroll"><div class="alive-list">${alive.map(p=>{
         const l = led.L[p.name] || {head:0, kos:0};
         const nm = `${escapeHtml(p.name)}${p.guest?' <span class="guest-tag">Conv.</span>':''}${p.joinedAt?` <span class="late-tag">${hhmm(p.joinedAt)}</span>`:''}${l.kos?`<span class="kos">${l.kos} KO${l.kos>1?'s':''} · ${brl(l.cash)} no bolso</span>`:''}`;
@@ -947,6 +948,7 @@ function bind4(){
   const u = document.getElementById('undo'); if(u) u.onclick = undoLast;
   const al = document.getElementById('all'); if(al) al.onclick = allSheet;
   document.getElementById('viewTables').onclick = tablesSheet;
+  document.getElementById('viewExtrato').onclick = extratoSheet;
   bindTimer();
   const lb = document.getElementById('lateBtn'); if(lb) lb.onclick = lateSheet;
   const ce = document.getElementById('closeEntries'); if(ce) ce.onclick = closeEntriesSheet;
@@ -1257,7 +1259,48 @@ function recordElimination(name, killers){
   } else {
     render();
     showToast(killers.length === 1 ? `${killers[0]} eliminou ${name}: +${brl(parts[0].cash)} no bolso.` : `${joinNames(killers)} dividiram a cabeça de ${name}.`);
+    const due = toPay(name);
+    if(due > 0){
+      const pos = alivePlayers().length + 1;
+      openSheet(`<h3>${escapeHtml(name)} tem ${brl(due)} a receber</h3>
+        <p>Saiu em <b>${pos}º lugar</b> com ${ledger().L[name].kos} KO${ledger().L[name].kos>1?'s':''}. Esse valor de bounty é final: já pode ser pago.</p>
+        <div class="row"><button class="btn primary" id="payNow" type="button" style="flex:1;">Marcar como pago</button><button class="btn ghost" id="cancelSheet" type="button" style="flex:1;">Depois</button></div>`);
+      document.getElementById('payNow').onclick = ()=>{ markPaid(name); closeSheet(); render(); showToast(`${name}: ${brl(due)} pago.`); };
+      document.getElementById('cancelSheet').onclick = closeSheet;
+    }
   }
+}
+/* --- Extrato parcial e pagamentos antecipados --- */
+function paidOf(name){ return Number(state.paid[name]) || 0; }
+function earnedNow(name){ const l = ledger().L[name]; return l ? l.cash : 0; }  // bounty já no bolso (definitivo)
+function toPay(name){ return earnedNow(name) - paidOf(name); }
+function markPaid(name){ state.paid[name] = earnedNow(name); }
+function extratoSheet(){
+  const draw = ()=>{
+    const led = ledger(), out = state.eliminatedOrder, total = state.roundPlayers.length;
+    const posOf = n=>{ const i = out.indexOf(n); return i < 0 ? null : total - i; };
+    const rows = state.roundPlayers.filter(p=> led.L[p.name] && (led.L[p.name].cash > 0 || paidOf(p.name) > 0))
+      .map(p=>({name:p.name, cash:led.L[p.name].cash, paid:paidOf(p.name), pos:posOf(p.name), kos:led.L[p.name].kos}))
+      .sort((a,b)=> (a.pos===null) - (b.pos===null) || (b.cash - b.paid) - (a.cash - a.paid) || cmp(a.name,b.name));
+    const sumCash = rows.reduce((a,r)=>a+r.cash,0), sumPaid = rows.reduce((a,r)=>a+Math.min(r.paid, r.cash),0);
+    const prev = document.querySelector('#overlay .scroll-list'); const keep = prev ? prev.scrollTop : 0;
+    openSheet(`<h3>Extrato de bounties</h3>
+      <p>Bounty no bolso é definitivo e pode ser pago a qualquer momento. Prêmios do 1º ao 4º só no fechamento.</p>
+      <div class="scroll-list">${rows.length ? `<table class="final"><thead><tr><th>Jogador</th><th class="num">Ganhou</th><th class="num">Falta</th><th></th></tr></thead><tbody>${rows.map(r=>{
+        const due = r.cash - r.paid;
+        return `<tr><td><b>${escapeHtml(r.name)}</b><div class="muted" style="font-size:11px;">${r.pos ? `saiu em ${r.pos}º` : 'jogando'} · ${r.kos} KO${r.kos>1?'s':''}${r.paid ? ` · pago ${brl(r.paid)}` : ''}</div></td>
+          <td class="num">${brl(r.cash)}</td>
+          <td class="num ${due>0?'tot':''}" ${due<0?'style="color:var(--red-soft);"':''}>${due>0 ? brl(due) : due<0 ? `devolver ${brl(-due)}` : '✓'}</td>
+          <td class="num">${due>0 ? `<button class="btn" type="button" data-pay="${escapeHtml(r.name)}" style="padding:6px 10px; font-size:12.5px;">Pago</button>` : r.paid ? `<button class="link" type="button" data-unpay="${escapeHtml(r.name)}">desfazer</button>` : ''}</td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td class="num">${brl(sumCash)}</td><td class="num tot">${brl(sumCash - sumPaid)}</td><td></td></tr></tfoot></table>`
+        : '<p class="muted" style="margin:0;">Ninguém ganhou bounty ainda.</p>'}</div>
+      <button class="btn ghost" id="cancelSheet" type="button" style="width:100%;">Fechar</button>`);
+    const sl = document.querySelector('#overlay .scroll-list'); if(sl) sl.scrollTop = keep;
+    document.querySelectorAll('#overlay [data-pay]').forEach(b=> b.onclick = ()=>{ const n = b.dataset.pay, v = toPay(n); markPaid(n); saveState(); draw(); showToast(`${n}: ${brl(v)} pago.`); });
+    document.querySelectorAll('#overlay [data-unpay]').forEach(b=> b.onclick = ()=>{ delete state.paid[b.dataset.unpay]; saveState(); draw(); });
+    document.getElementById('cancelSheet').onclick = ()=>{ closeSheet(); render(); };
+  };
+  draw();
 }
 function undoLast(){
   const name = state.eliminatedOrder.pop();
@@ -1316,11 +1359,12 @@ function finalRows(){
     const bounty = l.cash + (pos === 1 && roundIsComplete() ? l.head : 0);  // campeão leva a própria cabeça
     const prize = pos<=4 ? (Number(state.round.prizes[pos-1])||0) : 0;
     const info = state.elimInfo[p.name] || {};
-    return { ...p, pos, prize, bounty, total: prize + bounty, kos:l.kos, out: info.out || null, killers: info.killers || [], level: info.level || null };
+    return { ...p, pos, prize, bounty, total: prize + bounty, paid: paidOf(p.name), due: prize + bounty - paidOf(p.name), kos:l.kos, out: info.out || null, killers: info.killers || [], level: info.level || null };
   });
 }
 function s5(){
   const f = finalRows();
+  const paidSum = f.reduce((a,e)=>a+Math.min(e.paid, e.total),0), anyPaid = paidSum > 0;
   const sum = f.reduce((a,e)=>a+e.total,0), expected = state.roundPlayers.length * state.cfg.buyIn;
   if(state.closed){
     return `<div class="screen"><div class="card done-card"><div class="suit">♠ ♥ ♦ ♣</div><h2>${escapeHtml(state.cfg.name)} encerrado</h2>
@@ -1333,12 +1377,12 @@ function s5(){
       <p class="lead">Início ${hhmm(state.startedAt)} · fim ${hhmm(state.endedAt)} · ${elapsedTxt(state.startedAt, state.endedAt)} de jogo. Se algo estiver errado, desfaça as últimas eliminações.</p></div>
     ${sum !== expected ? `<div class="banner">A soma paga (${brl(sum)}) não bate com o arrecadado (${brl(expected)}). Confira a premiação.</div>` : ''}
     <div class="card fill"><div class="scroll"><table class="final">
-      <thead><tr><th></th><th>Jogador</th><th class="num">Prêmio</th><th class="num">Bounty</th><th class="num">Total</th></tr></thead>
+      <thead><tr><th></th><th>Jogador</th><th class="num">Prêmio</th><th class="num">Bounty</th><th class="num">${anyPaid ? 'A pagar' : 'Total'}</th></tr></thead>
       <tbody>${f.map(e=>`<tr><td>${chipBadge(e.pos)}</td>
-        <td><b>${escapeHtml(e.name)}</b>${e.guest?' <span class="guest-tag">Conv.</span>':''}${e.kos?`<div class="muted" style="font-size:11px;">${e.kos} KO${e.kos>1?'s':''}${e.pos===1?' + própria cabeça':''}</div>`:''}</td>
+        <td><b>${escapeHtml(e.name)}</b>${e.guest?' <span class="guest-tag">Conv.</span>':''}${e.kos||e.paid?`<div class="muted" style="font-size:11px;">${e.kos?`${e.kos} KO${e.kos>1?'s':''}${e.pos===1?' + própria cabeça':''}`:''}${e.paid?`${e.kos?' · ':''}já pago ${brl(e.paid)} de ${brl(e.total)}`:''}</div>`:''}</td>
         <td class="num">${e.prize?brl(e.prize):''}</td><td class="num bty">${e.bounty?brl(e.bounty):''}</td>
-        <td class="num tot">${e.total?brl(e.total):'—'}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td></td><td>Total pago</td><td class="num">${brl(f.reduce((a,e)=>a+e.prize,0))}</td><td class="num">${brl(f.reduce((a,e)=>a+e.bounty,0))}</td><td class="num tot">${brl(sum)}</td></tr></tfoot>
+        <td class="num tot">${anyPaid ? (e.due>0 ? brl(e.due) : e.total ? '✓' : '—') : (e.total?brl(e.total):'—')}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td>Total</td><td class="num">${brl(f.reduce((a,e)=>a+e.prize,0))}</td><td class="num">${brl(f.reduce((a,e)=>a+e.bounty,0))}</td><td class="num tot">${brl(anyPaid ? sum - paidSum : sum)}</td></tr>${anyPaid ? `<tr><td></td><td colspan="4" class="muted" style="font-family:var(--f-body); font-weight:400; font-size:11.5px;">Total ${brl(sum)} · já pago durante o jogo ${brl(paidSum)}</td></tr>` : ''}</tfoot>
       </table></div></div>
   </div>`;
 }
