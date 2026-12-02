@@ -298,6 +298,52 @@
   .final .tot{color:var(--gold-soft); font-weight:700;}
   .final .bty{color:var(--green-pos);}
   .final tfoot td{font-family:var(--f-mono); font-weight:700; border-bottom:0; padding-top:9px;}
+
+  /* Celular (iPhone 14 Pro e menores): partida mais compacta, lista de jogadores com mais espaço */
+  .toast{bottom:auto; top:calc(70px + env(safe-area-inset-top,0px)); font-size:12.5px; padding:7px 12px;}
+  @media (max-width:440px){
+    .round-chip{display:none;}
+    header.bar{padding-top:calc(6px + env(safe-area-inset-top,0px)); padding-bottom:6px;}
+    .bar-top{margin-bottom:6px;}
+    .step .lbl{font-size:10px;} .step .line{margin-bottom:3px;}
+    main{padding-top:10px; padding-bottom:10px;}
+    .screen{gap:8px;}
+    .timer{padding:8px 10px;}
+    .timer .t-main{margin:0 0 6px;}
+    .timer .t-blinds{font-size:22px;}
+    .timer .t-clock{font-size:32px;}
+    .timer .t-ctrl .btn{padding:6px 4px; font-size:12.5px;}
+    .pzline{margin-top:6px; padding-top:6px; font-size:12.5px; gap:9px;}
+    .live{gap:6px;}
+    .live .cell{padding:4px 8px;}
+    .live .k{font-size:9px;}
+    .live .v{font-size:14px;}
+    .entry-bar{padding:6px 10px;}
+    .entry-bar .eb-sub{display:none;}
+    .entry-bar .btn{padding:6px 10px;}
+    .sub-hint{display:none;}
+    .card{padding:10px 12px;}
+    .card-head{margin-bottom:8px;}
+    .card-head .link{padding:2px 6px;}
+    .alive-list{gap:5px;}
+    .alive{padding:4px 4px 4px 10px; gap:6px;}
+    .alive .nm{font-size:13.5px;}
+    .btn.elim{min-height:34px; padding:5px 10px; font-size:12.5px;}
+    .head-v{font-size:11.5px; padding:2px 7px;}
+    .last-out{padding:7px 10px; font-size:12.5px;}
+    .last-out .lbl{display:none;}
+    .dock{padding-top:6px;}
+    .ver{margin-top:3px;}
+    .head h1{font-size:21px;}
+    .sheet{padding-top:14px;}
+    .sheet h3{font-size:17px;}
+    .sheet p{margin-bottom:10px; font-size:13px;}
+    .pick{gap:6px;}
+    .kpick button{min-height:0; padding:7px 10px; font-size:13.5px;}
+    .kpick button .hv{font-size:10.5px;}
+    .calc{padding:8px 10px; font-size:12.5px; margin-bottom:10px;}
+    .sheet .scroll-list{max-height:36vh;}
+  }
 </style>
 </head>
 <body>
@@ -319,7 +365,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.02-3';
+const PAGE_VERSION = '2026.12.02-4';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -914,7 +960,7 @@ function s4(){
   const due = open && breakReached();
   const inPlay = alive.reduce((a,p)=>a + (led.L[p.name] ? led.L[p.name].head : 0), 0);
   const entryBar = open ? `<div class="entry-bar ${due?'due':''}" id="entryBar">
-      <div class="txt"><b>${due ? 'Intervalo: encerrar entradas' : 'Entradas abertas'}</b>${due ? 'O primeiro bloco acabou. Inclua quem falta e encerre.' : 'Atrasados entram até o intervalo.'}</div>
+      <div class="txt"><b>${due ? 'Intervalo: encerrar entradas' : 'Entradas abertas'}</b><span class="eb-sub">${due ? 'O primeiro bloco acabou. Inclua quem falta e encerre.' : 'Atrasados entram até o intervalo.'}</span></div>
       <button class="btn" id="lateBtn" type="button">+ Atrasado</button><button class="link" id="closeEntries" type="button">encerrar</button></div>` : '';
   const sub = locked ? '🔒 lista travada' : 'toque no nome p/ ajustar';
   return `<div class="screen">
@@ -926,7 +972,7 @@ function s4(){
     </div>
     ${entryBar}
     <div class="card fill">
-      <div class="card-head"><div><h2 style="display:inline;">Ainda jogando</h2> <span class="muted" style="margin-left:6px;">${sub}</span></div><div><button class="link" id="viewExtrato" type="button">extrato</button><button class="link" id="viewTables" type="button">mesas</button></div></div>
+      <div class="card-head"><div><h2 style="display:inline;">Ainda jogando</h2> <span class="muted sub-hint" style="margin-left:6px;">${sub}</span></div><div><button class="link" id="viewExtrato" type="button">extrato</button><button class="link" id="viewTables" type="button">mesas</button></div></div>
       <div class="scroll"><div class="alive-list">${alive.map(p=>{
         const l = led.L[p.name] || {head:0, kos:0};
         const nm = `${escapeHtml(p.name)}${p.guest?' <span class="guest-tag">Conv.</span>':''}${p.joinedAt?` <span class="late-tag">${hhmm(p.joinedAt)}</span>`:''}${l.kos?`<span class="kos">${l.kos} KO${l.kos>1?'s':''} · ${brl(l.cash)} no bolso</span>`:''}`;
