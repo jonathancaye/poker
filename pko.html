@@ -344,6 +344,14 @@
     .calc{padding:8px 10px; font-size:12.5px; margin-bottom:10px;}
     .sheet .scroll-list{max-height:36vh;}
   }
+  .timer.mini{padding:8px 12px;}
+  .t-mini{display:flex; align-items:center; gap:10px;}
+  .t-mini .t-lvl{white-space:nowrap;}
+  .t-mini .t-blinds{flex:1; font-size:17px !important; min-width:0; overflow:hidden; text-overflow:ellipsis;}
+  .t-mini .t-clock{font-size:22px !important; line-height:1;}
+  .t-mini .btn{padding:6px 12px; font-size:13px; flex:none;}
+  .timer.mini.brk .t-mini .t-blinds{font-size:13px !important;}
+  .timer.mini .pzline{margin-top:7px; padding-top:6px;}
 </style>
 </head>
 <body>
@@ -365,7 +373,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.02-4';
+const PAGE_VERSION = '2026.12.02-5';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -1010,35 +1018,40 @@ function prizeLine(){
 }
 function timerCard(){
   const t = state.timer; if(!t) return `<div class="timer">${prizeLine()}</div>`;
-  const i = t.i, brk = !!BLINDS[i].brk, last = i === BLINDS.length-1;
-  const next = last ? 'último nível' : (BLINDS[i+1].brk ? 'Intervalo' : `${lvlName(i+1)} · ${lvlBlinds(i+1)}`);
+  // O relógio grande fica na TV; aqui só uma linha com o nível e os controles
+  const i = t.i, brk = !!BLINDS[i].brk;
   const rem = remainingMs();
-  if(brk) return `<div class="timer brk" id="timerCard">
-    <div class="t-top"><span class="t-lvl">Intervalo</span><span class="t-next">Depois: ${escapeHtml(next)}</span></div>
-    <div class="t-main"><div class="t-blinds">${escapeHtml(BLINDS[i].brk)}</div><div class="t-clock up" id="tClock" title="Duração do intervalo até agora">${mmss(tNow() - t.at)}</div></div>
-    <div class="t-ctrl brk"><button class="btn primary" id="tResume" type="button">▶ Retomar o jogo</button><button class="btn" id="tLevels" type="button">Níveis</button></div>
-    ${prizeLine()}
-  </div>`;
-  return `<div class="timer ${t.pausedAt?'paused':''} ${rem<=60000 && !t.pausedAt?'warn':''}" id="timerCard">
-    <div class="t-top"><span class="t-lvl">${lvlName(i)}${t.pausedAt?' · pausado':''}</span><span class="t-next">Próx.: ${escapeHtml(next)}</span></div>
-    <div class="t-main"><div class="t-blinds">${escapeHtml(lvlBlinds(i))}</div><div class="t-clock" id="tClock">${mmss(rem)}</div></div>
-    <div class="t-ctrl"><button class="btn" id="tPause" type="button">${t.pausedAt?'▶ Retomar':'⏸ Pausar'}</button><button class="btn" id="tMinus" type="button" aria-label="Menos 1 minuto">−1′</button><button class="btn" id="tPlus" type="button" aria-label="Mais 1 minuto">+1′</button><button class="btn" id="tLevels" type="button">Níveis</button></div>
+  return `<div class="timer mini ${brk?'brk':''} ${t.pausedAt && !brk?'paused':''} ${!brk && rem<=60000 && !t.pausedAt?'warn':''}" id="timerCard">
+    <div class="t-mini">
+      <span class="t-lvl">${brk ? 'Intervalo' : lvlName(i)}${t.pausedAt && !brk ? ' · pausado' : ''}</span>
+      <span class="t-blinds">${escapeHtml(lvlBlinds(i))}</span>
+      <span class="t-clock" id="tClock">${brk ? mmss(tNow() - t.at) : mmss(rem)}</span>
+      ${brk ? '<button class="btn primary" id="tResume" type="button">▶ Retomar</button>' : '<button class="btn" id="tCtrl" type="button">Timer</button>'}
+    </div>
     ${prizeLine()}
   </div>`;
 }
 function bindTimer(){
   if(!state.timer) return;
-  const t = state.timer;
-  document.getElementById('tLevels').onclick = levelsSheet;
-  const rs = document.getElementById('tResume');
-  if(rs){ rs.onclick = resumeFromBreak; return; }
+  const rs = document.getElementById('tResume'); if(rs) rs.onclick = resumeFromBreak;
+  const tc = document.getElementById('tCtrl'); if(tc) tc.onclick = timerSheet;
+}
+function timerSheet(){
+  const t = state.timer, i = t.i, last = i === BLINDS.length-1;
+  const next = last ? 'último nível' : (BLINDS[i+1].brk ? 'Intervalo' : `${lvlName(i+1)} · ${lvlBlinds(i+1)}`);
+  openSheet(`<h3>${lvlName(i)} · ${escapeHtml(lvlBlinds(i))}</h3>
+    <p>${t.pausedAt ? 'Timer pausado.' : `Faltam <b>${mmss(remainingMs())}</b>.`} Próximo: ${escapeHtml(next)}. A TV acompanha na hora.</p>
+    <div class="row" style="margin-bottom:8px;"><button class="btn ${t.pausedAt?'primary':''}" id="tPause" type="button" style="flex:2;">${t.pausedAt?'▶ Retomar':'⏸ Pausar'}</button><button class="btn" id="tMinus" type="button" style="flex:1;">−1′</button><button class="btn" id="tPlus" type="button" style="flex:1;">+1′</button></div>
+    <div class="row"><button class="btn" id="tLevels" type="button" style="flex:1;">Escolher nível</button><button class="btn ghost" id="cancelSheet" type="button" style="flex:1;">Fechar</button></div>`);
   document.getElementById('tPause').onclick = ()=>{
     if(t.pausedAt){ t.at += now() - t.pausedAt; t.pausedAt = null; showToast('Timer retomado.'); }
     else { t.pausedAt = now(); showToast('Timer pausado.'); }
-    render();
+    closeSheet(); render();
   };
-  document.getElementById('tPlus').onclick = ()=>{ t.at = Math.min(t.at + 60000, tNow()); render(); };
-  document.getElementById('tMinus').onclick = ()=>{ t.at -= 60000; const n = advanceTimer(); render(); if(n) levelChanged(); };
+  document.getElementById('tPlus').onclick = ()=>{ t.at = Math.min(t.at + 60000, tNow()); closeSheet(); render(); showToast('+1 minuto.'); };
+  document.getElementById('tMinus').onclick = ()=>{ t.at -= 60000; const n = advanceTimer(); closeSheet(); render(); if(n) levelChanged(); else showToast('−1 minuto.'); };
+  document.getElementById('tLevels').onclick = levelsSheet;
+  document.getElementById('cancelSheet').onclick = closeSheet;
 }
 function resumeFromBreak(){
   const t = state.timer; if(!BLINDS[t.i].brk) return;
