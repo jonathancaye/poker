@@ -373,7 +373,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.02-5';
+const PAGE_VERSION = '2026.12.02-6';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -1344,13 +1344,13 @@ function extratoSheet(){
     const sumCash = rows.reduce((a,r)=>a+r.cash,0), sumPaid = rows.reduce((a,r)=>a+Math.min(r.paid, r.cash),0);
     const prev = document.querySelector('#overlay .scroll-list'); const keep = prev ? prev.scrollTop : 0;
     openSheet(`<h3>Extrato de bounties</h3>
-      <p>Bounty no bolso é definitivo e pode ser pago a qualquer momento. Prêmios do 1º ao 4º só no fechamento.</p>
+      <p>O pagamento libera quando o jogador é eliminado. Quem ainda joga aparece só para consulta. Prêmios do 1º ao 4º só no fechamento.</p>
       <div class="scroll-list">${rows.length ? `<table class="final"><thead><tr><th>Jogador</th><th class="num">Ganhou</th><th class="num">Falta</th><th></th></tr></thead><tbody>${rows.map(r=>{
         const due = r.cash - r.paid;
         return `<tr><td><b>${escapeHtml(r.name)}</b><div class="muted" style="font-size:11px;">${r.pos ? `saiu em ${r.pos}º` : 'jogando'} · ${r.kos} KO${r.kos>1?'s':''}${r.paid ? ` · pago ${brl(r.paid)}` : ''}</div></td>
           <td class="num">${brl(r.cash)}</td>
           <td class="num ${due>0?'tot':''}" ${due<0?'style="color:var(--red-soft);"':''}>${due>0 ? brl(due) : due<0 ? `devolver ${brl(-due)}` : '✓'}</td>
-          <td class="num">${due>0 ? `<button class="btn" type="button" data-pay="${escapeHtml(r.name)}" style="padding:6px 10px; font-size:12.5px;">Pago</button>` : r.paid ? `<button class="link" type="button" data-unpay="${escapeHtml(r.name)}">desfazer</button>` : ''}</td></tr>`; }).join('')}</tbody>
+          <td class="num">${due>0 && r.pos ? `<button class="btn" type="button" data-pay="${escapeHtml(r.name)}" style="padding:6px 10px; font-size:12.5px;">Pago</button>` : r.paid ? `<button class="link" type="button" data-unpay="${escapeHtml(r.name)}">desfazer</button>` : ''}</td></tr>`; }).join('')}</tbody>
         <tfoot><tr><td>Total</td><td class="num">${brl(sumCash)}</td><td class="num tot">${brl(sumCash - sumPaid)}</td><td></td></tr></tfoot></table>`
         : '<p class="muted" style="margin:0;">Ninguém ganhou bounty ainda.</p>'}</div>
       <button class="btn ghost" id="cancelSheet" type="button" style="width:100%;">Fechar</button>`);
