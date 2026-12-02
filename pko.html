@@ -373,7 +373,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.02-6';
+const PAGE_VERSION = '2026.12.02-7';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -1338,21 +1338,28 @@ function extratoSheet(){
   const draw = ()=>{
     const led = ledger(), out = state.eliminatedOrder, total = state.roundPlayers.length;
     const posOf = n=>{ const i = out.indexOf(n); return i < 0 ? null : total - i; };
-    const rows = state.roundPlayers.filter(p=> led.L[p.name] && (led.L[p.name].cash > 0 || paidOf(p.name) > 0))
-      .map(p=>({name:p.name, cash:led.L[p.name].cash, paid:paidOf(p.name), pos:posOf(p.name), kos:led.L[p.name].kos}))
-      .sort((a,b)=> (a.pos===null) - (b.pos===null) || (b.cash - b.paid) - (a.cash - a.paid) || cmp(a.name,b.name));
-    const sumCash = rows.reduce((a,r)=>a+r.cash,0), sumPaid = rows.reduce((a,r)=>a+Math.min(r.paid, r.cash),0);
+    const all = state.roundPlayers.filter(p=> led.L[p.name] && (led.L[p.name].cash > 0 || paidOf(p.name) > 0))
+      .map(p=>({name:p.name, cash:led.L[p.name].cash, paid:paidOf(p.name), pos:posOf(p.name), kos:led.L[p.name].kos}));
+    const outRows = all.filter(r=>r.pos).sort((a,b)=> ((b.cash>b.paid) - (a.cash>a.paid)) || a.pos - b.pos);
+    const inRows = all.filter(r=>!r.pos).sort((a,b)=> b.cash - a.cash || cmp(a.name,b.name));
+    const toPayNow = outRows.reduce((a,r)=>a + Math.max(0, r.cash - r.paid), 0);
+    const ko = r=> `${r.kos} KO${r.kos>1?'s':''}`;
+    const rowOut = r=>{
+      const due = r.cash - r.paid;
+      const val = due > 0 ? `<span class="tot">${brl(due)}</span>` : due < 0 ? `<span style="color:var(--red-soft);">devolver ${brl(-due)}</span>` : `<span class="bty">✓ pago</span>`;
+      const act = due > 0 ? `<button class="btn" type="button" data-pay="${escapeHtml(r.name)}" style="padding:6px 12px; font-size:12.5px;">Pagar</button>` : `<button class="link" type="button" data-unpay="${escapeHtml(r.name)}">desfazer</button>`;
+      return `<tr><td><b>${escapeHtml(r.name)}</b><div class="muted" style="font-size:11px;">saiu em ${r.pos}º · ${ko(r)}${r.paid && due > 0 ? ` · já recebeu ${brl(r.paid)}` : ''}</div></td><td class="num">${val}</td><td class="num">${act}</td></tr>`;
+    };
+    const rowIn = r=> `<tr><td><b>${escapeHtml(r.name)}</b><div class="muted" style="font-size:11px;">jogando · ${ko(r)}</div></td><td class="num muted">${brl(r.cash)}</td><td></td></tr>`;
     const prev = document.querySelector('#overlay .scroll-list'); const keep = prev ? prev.scrollTop : 0;
     openSheet(`<h3>Extrato de bounties</h3>
-      <p>O pagamento libera quando o jogador é eliminado. Quem ainda joga aparece só para consulta. Prêmios do 1º ao 4º só no fechamento.</p>
-      <div class="scroll-list">${rows.length ? `<table class="final"><thead><tr><th>Jogador</th><th class="num">Ganhou</th><th class="num">Falta</th><th></th></tr></thead><tbody>${rows.map(r=>{
-        const due = r.cash - r.paid;
-        return `<tr><td><b>${escapeHtml(r.name)}</b><div class="muted" style="font-size:11px;">${r.pos ? `saiu em ${r.pos}º` : 'jogando'} · ${r.kos} KO${r.kos>1?'s':''}${r.paid ? ` · pago ${brl(r.paid)}` : ''}</div></td>
-          <td class="num">${brl(r.cash)}</td>
-          <td class="num ${due>0?'tot':''}" ${due<0?'style="color:var(--red-soft);"':''}>${due>0 ? brl(due) : due<0 ? `devolver ${brl(-due)}` : '✓'}</td>
-          <td class="num">${due>0 && r.pos ? `<button class="btn" type="button" data-pay="${escapeHtml(r.name)}" style="padding:6px 10px; font-size:12.5px;">Pago</button>` : r.paid ? `<button class="link" type="button" data-unpay="${escapeHtml(r.name)}">desfazer</button>` : ''}</td></tr>`; }).join('')}</tbody>
-        <tfoot><tr><td>Total</td><td class="num">${brl(sumCash)}</td><td class="num tot">${brl(sumCash - sumPaid)}</td><td></td></tr></tfoot></table>`
-        : '<p class="muted" style="margin:0;">Ninguém ganhou bounty ainda.</p>'}</div>
+      <p>${toPayNow ? `A pagar agora: <b>${brl(toPayNow)}</b>.` : 'Nada a pagar agora.'} Prêmios do 1º ao 4º só no fechamento.</p>
+      <div class="scroll-list">
+        ${outRows.length ? `<table class="final"><thead><tr><th>Eliminados</th><th class="num">A receber</th><th></th></tr></thead><tbody>${outRows.map(rowOut).join('')}</tbody></table>` : ''}
+        ${inRows.length ? `<table class="final" style="margin-top:${outRows.length?14:0}px;"><thead><tr><th>Ainda jogando</th><th class="num">Bounty até agora</th><th></th></tr></thead><tbody>${inRows.map(rowIn).join('')}</tbody></table>
+          <p class="muted" style="font-size:11.5px; margin:6px 0 0;">Pago quando o jogador sair, ou no fechamento.</p>` : ''}
+        ${!all.length ? '<p class="muted" style="margin:0;">Ninguém ganhou bounty ainda.</p>' : ''}
+      </div>
       <button class="btn ghost" id="cancelSheet" type="button" style="width:100%;">Fechar</button>`);
     const sl = document.querySelector('#overlay .scroll-list'); if(sl) sl.scrollTop = keep;
     document.querySelectorAll('#overlay [data-pay]').forEach(b=> b.onclick = ()=>{ const n = b.dataset.pay, v = toPay(n); markPaid(n); saveState(); draw(); showToast(`${n}: ${brl(v)} pago.`); });
