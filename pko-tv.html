@@ -111,6 +111,18 @@
   .status.err{color:var(--red-soft); opacity:1;}
   .arm{position:fixed; left:50%; bottom:calc(var(--u)*3); transform:translateX(-50%); background:var(--surface-2); border:1px solid var(--gold); color:var(--text); font-family:var(--f-body); font-weight:600; font-size:calc(var(--u)*1.4); border-radius:999px; padding:calc(var(--u)*.8) calc(var(--u)*2); cursor:pointer; z-index:20;}
   @media (prefers-reduced-motion:reduce){ .clock.flash{animation:none;} .ko{transition:none;} }
+  /* premiação no painel do relógio */
+  .clock .time{font-size:calc(var(--u)*10);}
+  .clock .stats{margin-top:calc(var(--u)*1.4);}
+  .pz{width:100%; margin-top:calc(var(--u)*1.6);}
+  .pz-div{display:flex; align-items:center; gap:calc(var(--u)*1); margin-bottom:calc(var(--u)*1); font-size:calc(var(--u)*1.05); letter-spacing:.1em; text-transform:uppercase; color:var(--gold-soft); font-weight:600; white-space:nowrap;}
+  .pz-div::before, .pz-div::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, rgba(212,166,42,.55), transparent);}
+  .pz-row{display:grid; gap:calc(var(--u)*1);}
+  .pzc{display:flex; align-items:center; justify-content:center; gap:calc(var(--u)*.6); min-width:0; background:var(--surface-2); border-radius:calc(var(--u)*.8); padding:calc(var(--u)*.8); border-top:calc(var(--u)*.25) solid #3B6352;}
+  .pzc.g{border-top-color:var(--gold);} .pzc.s{border-top-color:var(--silver);} .pzc.b{border-top-color:var(--bronze);}
+  .pzc b{font-family:var(--f-mono); font-size:calc(var(--u)*1.75); white-space:nowrap;}
+  .pzc.g b{color:var(--gold);}
+  .pzc .chip{width:calc(var(--u)*2.6); height:calc(var(--u)*2.6); font-size:calc(var(--u)*1);}
 </style>
 </head>
 <body>
@@ -119,7 +131,7 @@
 <button class="arm" id="arm" type="button">🔊 Clique para ativar som e tela cheia</button>
 <div class="status" id="status">conectando…</div>
 <script>
-const PAGE_VERSION = '2026.12.03-3';
+const PAGE_VERSION = '2026.12.03-4';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjqpBP_50uUW55Bq6C5qihV-oARwYVbSY",
   authDomain: "poker-pko.firebaseapp.com",
@@ -247,9 +259,10 @@ function viewRunning(){
       <div class="next">${tv.brk ? 'Depois' : 'Próximo'}: <b>${esc(next)}</b></div>
       <div class="stats">
         <div class="stat"><div class="k">Restantes</div><div class="v">${alive.length} / ${players.length}</div></div>
-        <div class="stat"><div class="k">Prize pool</div><div class="v">${brl(pool)}</div></div>
         <div class="stat"><div class="k">Cabeças em jogo</div><div class="v">${brl(inPlay)}</div></div>
-      </div></div>`;
+        <div class="stat"><div class="k">Bounties pagos</div><div class="v">${brl(paid)}</div></div>
+      </div>
+      ${prizeCards(pool)}</div>`;
   }
   // Posição com empate (mesma cabeça = mesma posição); destaque só quando há diferença entre as cabeças
   const maxH = ranked.length ? ranked[0].head : 0, minH = ranked.length ? ranked[ranked.length-1].head : 0;
@@ -262,10 +275,18 @@ function viewRunning(){
     return `<div class="hrow barred ${k===1 && soloLeader?'top':''} ${hot.includes(r.name)?'hot':''}">${bar}<span class="chip ${chipCls(k)}">${k}</span><span class="nm">${esc(r.name)}</span><span class="kos">${r.kos ? r.kos + ' KO' + (r.kos>1?'s':'') : ''}</span><span class="val">${brl(r.head)}</span></div>`; };
   const restRow = rest.length ? `<div class="hrow more barred"><span class="pos"></span><span class="nm">+ ${rest.length} jogadores</span><span class="kos"></span><span class="val" style="color:var(--text-muted);">${brl(Math.min(...rest.map(r=>r.head)))}${Math.max(...rest.map(r=>r.head)) !== Math.min(...rest.map(r=>r.head)) ? '+' : ''}</span></div>` : '';
   const lastE = elims.length ? arr(P.eliminations)[elims.length-1] : null;
-  return `<div class="stage">${topBar(`Progressive <b>Knockout</b> · ${brl(paid)} pagos em bounties`)}
+  return `<div class="stage">${topBar()}
     ${clock}
     <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.map(hrow).join('')}${restRow}</div>
-    <div class="foot">${prizesHtml()}<div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(lastStep.name)}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : `Início ${hhmm(P.startedAt)}`}</div></div></div>`;
+    <div class="foot"><div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(lastStep.name)}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : ''}</div><div class="lastko">Início ${hhmm(P.startedAt)}</div></div></div>`;
+}
+/* Premiação embaixo do relógio: divisor com o total + cartões com a ficha da posição */
+function prizeCards(pool){
+  const pr = arr(P.prizes).map(v=>Number(v)||0), cls = ['g','s','b','n'];
+  const shown = [0,1,2,3].filter(i=>pr[i] > 0);
+  if(!shown.length) return '';
+  return `<div class="pz"><div class="pz-div"><span>Premiação · ${brl(pool)}</span></div>
+    <div class="pz-row" style="grid-template-columns:repeat(${shown.length},1fr);">${shown.map(i=>`<div class="pzc ${cls[i]}"><span class="chip ${cls[i]}">${i+1}</span><b>${brl(pr[i])}</b></div>`).join('')}</div></div>`;
 }
 function viewResult(){
   const {players, led} = ledgerNow();
