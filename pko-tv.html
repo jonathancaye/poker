@@ -119,7 +119,7 @@
 <button class="arm" id="arm" type="button">🔊 Clique para ativar som e tela cheia</button>
 <div class="status" id="status">conectando…</div>
 <script>
-const PAGE_VERSION = '2026.12.03-1';
+const PAGE_VERSION = '2026.12.03-2';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjqpBP_50uUW55Bq6C5qihV-oARwYVbSY",
   authDomain: "poker-pko.firebaseapp.com",
@@ -264,7 +264,7 @@ function viewRunning(){
   const lastE = elims.length ? arr(P.eliminations)[elims.length-1] : null;
   return `<div class="stage">${topBar(`Progressive <b>Knockout</b> · ${brl(paid)} pagos em bounties`)}
     ${clock}
-    <div class="panel heads"><h2>Cabeças mais valiosas <small>KOs</small></h2>${rows.map(hrow).join('')}${restRow}</div>
+    <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.map(hrow).join('')}${restRow}</div>
     <div class="foot">${prizesHtml()}<div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(lastStep.name)}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : `Início ${hhmm(P.startedAt)}`}</div></div></div>`;
 }
 function viewResult(){
