@@ -123,6 +123,9 @@
   .pzc b{font-family:var(--f-mono); font-size:calc(var(--u)*1.75); white-space:nowrap;}
   .pzc.g b{color:var(--gold);}
   .pzc .chip{width:calc(var(--u)*2.6); height:calc(var(--u)*2.6); font-size:calc(var(--u)*1);}
+  .heads-empty{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:calc(var(--u)*1);}
+  .heads-empty .v{font-family:var(--f-mono); font-weight:700; font-size:calc(var(--u)*5); color:var(--gold-soft);}
+  .heads-empty .t{font-size:calc(var(--u)*1.5); color:var(--text-muted); line-height:1.5;}
 </style>
 </head>
 <body>
@@ -131,7 +134,7 @@
 <button class="arm" id="arm" type="button">🔊 Clique para ativar som e tela cheia</button>
 <div class="status" id="status">conectando…</div>
 <script>
-const PAGE_VERSION = '2026.12.03-4';
+const PAGE_VERSION = '2026.12.03-5';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjqpBP_50uUW55Bq6C5qihV-oARwYVbSY",
   authDomain: "poker-pko.firebaseapp.com",
@@ -243,8 +246,10 @@ function viewRunning(){
   const paid = Object.values(led.L).reduce((a,l)=>a + l.cash, 0);
   const pool = arr(P.prizes).reduce((a,b)=>a+(Number(b)||0),0);
   const ranked = alive.map(p=>({name:p.name, ...led.L[p.name]})).sort((a,b)=> b.head - a.head || b.kos - a.kos || a.name.localeCompare(b.name,'pt-BR'));
-  const MAX = 9;
-  let rows = ranked.slice(0, ranked.length > MAX ? MAX-1 : MAX);
+  // Só aparece quem já vale mais que a cabeça inicial (a cabeça de quem está vivo nunca diminui)
+  const MAX = 9, h0 = startHead(P);
+  const above = ranked.filter(r=>r.head > h0);
+  const rows = above.slice(0, above.length + 1 > MAX ? MAX-1 : MAX);
   const rest = ranked.slice(rows.length);
   const lastStep = led.steps[led.steps.length-1];
   const hot = lastStep ? lastStep.shares.map(s=>s.name) : [];
@@ -277,7 +282,8 @@ function viewRunning(){
   const lastE = elims.length ? arr(P.eliminations)[elims.length-1] : null;
   return `<div class="stage">${topBar()}
     ${clock}
-    <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.map(hrow).join('')}${restRow}</div>
+    <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.length ? rows.map(hrow).join('') + restRow
+      : `<div class="heads-empty"><div class="v">${brl(h0)}</div><div class="t">Todas as ${ranked.length} cabeças valem o mesmo.<br>A primeira eliminação abre o ranking.</div></div>`}</div>
     <div class="foot"><div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(lastStep.name)}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : ''}</div><div class="lastko">Início ${hhmm(P.startedAt)}</div></div></div>`;
 }
 /* Premiação embaixo do relógio: divisor com o total + cartões com a ficha da posição */
