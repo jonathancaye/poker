@@ -123,9 +123,19 @@
   .pzc b{font-family:var(--f-mono); font-size:calc(var(--u)*1.75); white-space:nowrap;}
   .pzc.g b{color:var(--gold);}
   .pzc .chip{width:calc(var(--u)*2.6); height:calc(var(--u)*2.6); font-size:calc(var(--u)*1);}
-  .heads-empty{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:calc(var(--u)*1);}
-  .heads-empty .v{font-family:var(--f-mono); font-weight:700; font-size:calc(var(--u)*5); color:var(--gold-soft);}
+  .heads-empty{display:flex; padding:calc(var(--u)*1.5) 0 calc(var(--u)*.5); flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:calc(var(--u)*1);}
+  .heads-empty .v{font-family:var(--f-mono); font-weight:700; font-size:calc(var(--u)*4.4); color:var(--gold-soft);}
   .heads-empty .t{font-size:calc(var(--u)*1.5); color:var(--text-muted); line-height:1.5;}
+  .rest{margin-top:calc(var(--u)*1.1); min-height:0;}
+  .rest-h{display:flex; align-items:center; gap:calc(var(--u)*.8); font-size:calc(var(--u)*1); letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); font-weight:600; margin-bottom:calc(var(--u)*.6); white-space:nowrap;}
+  .rest-h::after{content:""; flex:1; height:1px; background:var(--border);}
+  .rest-g{display:grid; column-gap:calc(var(--u)*1.2); row-gap:calc(var(--u)*.3);}
+  .rest-g span{font-size:calc(var(--u)*1.2); color:#C9D6CF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .fd{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:calc(var(--u)*1); align-items:baseline; font-size:calc(var(--u)*1.25); padding:calc(var(--u)*.35) 0; border-bottom:1px solid rgba(44,87,68,.6); color:#C9D6CF;}
+  .fd:last-child{border-bottom:0;}
+  .fd b{color:var(--text);} .fd .fn{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .fd .ft{font-family:var(--f-mono); color:var(--text-muted); font-size:calc(var(--u)*1.05);}
+  .fd .fv{font-family:var(--f-mono); color:var(--green-pos); font-weight:700;}
 </style>
 </head>
 <body>
@@ -134,7 +144,7 @@
 <button class="arm" id="arm" type="button">🔊 Clique para ativar som e tela cheia</button>
 <div class="status" id="status">conectando…</div>
 <script>
-const PAGE_VERSION = '2026.12.03-5';
+const PAGE_VERSION = '2026.12.03-7';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjqpBP_50uUW55Bq6C5qihV-oARwYVbSY",
   authDomain: "poker-pko.firebaseapp.com",
@@ -179,7 +189,12 @@ let serverOffset = 0;
 function now(){ return Date.now() + serverOffset; }
 function brl(v){ return (Number(v)||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0}); }
 function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function joinNames(a){ return a.length <= 1 ? (a[0]||'') : a.slice(0,-1).join(', ') + ' e ' + a[a.length-1]; }
+function nm(n){
+  const t = String(n||'').trim();
+  if(t !== t.toUpperCase()) return t;
+  return t.toLowerCase().split(/\s+/).map((w,i)=> i>0 && /^(da|de|do|das|dos|e)$/.test(w) ? w : w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+function joinNames(a){ a = a.map(nm); return a.length <= 1 ? (a[0]||'') : a.slice(0,-1).join(', ') + ' e ' + a[a.length-1]; }
 function hhmm(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); }
 function mmss(ms){ ms = Math.max(0, ms); const sec = Math.ceil(ms/1000); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`; }
 function fmtChip(v){ return Number(v).toLocaleString('pt-BR'); }
@@ -235,7 +250,7 @@ function viewWaiting(){
 function viewTables(){
   const T = arr(P.tables).map(arr);
   return `<div class="stage" style="grid-template-rows:auto 1fr auto;">${topBar('Mesas sorteadas')}
-    <div class="tables">${T.map((t,i)=>`<div class="tb"><h3>Mesa ${i+1}</h3><ol>${t.map(s=>`<li><span class="s">${esc(s.label||'')}</span><span>${esc(s.name)}</span></li>`).join('')}</ol></div>`).join('')}</div>
+    <div class="tables">${T.map((t,i)=>`<div class="tb"><h3>Mesa ${i+1}</h3><ol>${t.map(s=>`<li><span class="s">${esc(s.label||'')}</span><span>${esc(nm(s.name))}</span></li>`).join('')}</ol></div>`).join('')}</div>
     <div class="foot">${prizesHtml()}<span class="lastko">Cabeça inicial <b>${brl(startHead(P))}</b></span></div></div>`;
 }
 function viewRunning(){
@@ -247,10 +262,11 @@ function viewRunning(){
   const pool = arr(P.prizes).reduce((a,b)=>a+(Number(b)||0),0);
   const ranked = alive.map(p=>({name:p.name, ...led.L[p.name]})).sort((a,b)=> b.head - a.head || b.kos - a.kos || a.name.localeCompare(b.name,'pt-BR'));
   // Só aparece quem já vale mais que a cabeça inicial (a cabeça de quem está vivo nunca diminui)
-  const MAX = 9, h0 = startHead(P);
+  const h0 = startHead(P);
   const above = ranked.filter(r=>r.head > h0);
-  const rows = above.slice(0, above.length + 1 > MAX ? MAX-1 : MAX);
-  const rest = ranked.slice(rows.length);
+  const rows = above.slice(0, above.length > 8 ? 7 : 8);        // ranking: no máximo 8 linhas
+  const overflow = above.slice(rows.length);
+  const flat = ranked.filter(r=>r.head <= h0).map(r=>r.name).sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const lastStep = led.steps[led.steps.length-1];
   const hot = lastStep ? lastStep.shares.map(s=>s.name) : [];
   let clock = '<div class="panel clock"><div class="lvl">Partida</div></div>';
@@ -277,14 +293,24 @@ function viewRunning(){
   const chipCls = k=> !spread ? 'n' : k===1 ? 'g' : k===2 ? 's' : k===3 ? 'b' : 'n';
   const hrow = (r)=>{ const k = rankOf(r);
     const bar = spread ? `<span class="bar" style="width:${(r.head/maxH*100).toFixed(1)}%"></span>` : '';
-    return `<div class="hrow barred ${k===1 && soloLeader?'top':''} ${hot.includes(r.name)?'hot':''}">${bar}<span class="chip ${chipCls(k)}">${k}</span><span class="nm">${esc(r.name)}</span><span class="kos">${r.kos ? r.kos + ' KO' + (r.kos>1?'s':'') : ''}</span><span class="val">${brl(r.head)}</span></div>`; };
-  const restRow = rest.length ? `<div class="hrow more barred"><span class="pos"></span><span class="nm">+ ${rest.length} jogadores</span><span class="kos"></span><span class="val" style="color:var(--text-muted);">${brl(Math.min(...rest.map(r=>r.head)))}${Math.max(...rest.map(r=>r.head)) !== Math.min(...rest.map(r=>r.head)) ? '+' : ''}</span></div>` : '';
+    return `<div class="hrow barred ${k===1 && soloLeader?'top':''} ${hot.includes(r.name)?'hot':''}">${bar}<span class="chip ${chipCls(k)}">${k}</span><span class="nm">${esc(nm(r.name))}</span><span class="kos">${r.kos ? r.kos + ' KO' + (r.kos>1?'s':'') : ''}</span><span class="val">${brl(r.head)}</span></div>`; };
+  const overRow = overflow.length ? `<div class="hrow more barred"><span class="pos"></span><span class="nm">+ ${overflow.length} acima de ${brl(h0)}</span><span class="kos"></span><span class="val" style="color:var(--text-muted);">até ${brl(overflow[0].head)}</span></div>` : '';
+  // Nomes de quem ainda vale a cabeça inicial: 3 colunas se forem mais de 12
+  const namesBlock = (title)=> flat.length ? `<div class="rest"><div class="rest-h"><span>${title}</span></div><div class="rest-g" style="grid-template-columns:repeat(2,minmax(0,1fr));">${flat.map(n=>`<span>${esc(nm(n))}</span>`).join('')}</div></div>` : '';
+  // Últimos KOs: 3, ou 2 quando o painel está cheio
+  const nKo = (rows.length >= 6 && flat.length > 8) ? 2 : 3;
+  const evs = arr(P.eliminations);
+  const kos = led.steps.slice(-nKo).reverse().map(st=>{ const e = evs.find(x=>x.name===st.name) || {};
+    const cash = st.shares.reduce((a,x)=>a+x.cash,0);
+    return `<div class="fd"><span class="ft">${e.out ? hhmm(e.out) : ''}</span><span class="fn"><b>${esc(joinNames(st.shares.map(x=>x.name)))}</b> ${st.shares.length>1?'eliminaram':'eliminou'} ${esc(nm(st.name))}</span><span class="fv">+${brl(cash)}</span></div>`; }).join('');
+  const kosBlock = kos ? `<div class="rest"><div class="rest-h"><span>Últimos KOs</span></div>${kos}</div>` : '';
   const lastE = elims.length ? arr(P.eliminations)[elims.length-1] : null;
   return `<div class="stage">${topBar()}
     ${clock}
-    <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.length ? rows.map(hrow).join('') + restRow
-      : `<div class="heads-empty"><div class="v">${brl(h0)}</div><div class="t">Todas as ${ranked.length} cabeças valem o mesmo.<br>A primeira eliminação abre o ranking.</div></div>`}</div>
-    <div class="foot"><div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(lastStep.name)}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : ''}</div><div class="lastko">Início ${hhmm(P.startedAt)}</div></div></div>`;
+    <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.length
+      ? rows.map(hrow).join('') + overRow + namesBlock(`Valem ${brl(h0)} · ${flat.length} ${flat.length===1?'jogador':'jogadores'}`) + kosBlock
+      : `<div class="heads-empty"><div class="v">${brl(h0)}</div><div class="t">Todas as ${ranked.length} cabeças valem o mesmo. A primeira eliminação abre o ranking.</div></div>${namesBlock(`Na disputa · ${flat.length} jogadores`)}`}</div>
+    <div class="foot"><div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(nm(lastStep.name))}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : ''}</div><div class="lastko">Início ${hhmm(P.startedAt)}</div></div></div>`;
 }
 /* Premiação embaixo do relógio: divisor com o total + cartões com a ficha da posição */
 function prizeCards(pool){
@@ -314,7 +340,7 @@ function viewResult(){
         <div class="d">prêmio ${brl(c.prize)} + bounties ${brl(c.bounty)} · ${c.kos} KO${c.kos===1?'':'s'}</div>
         <div class="d">${players.length} jogadores · ${elapsed(P.startedAt, P.endedAt)} de jogo</div></div>
       <div class="panel"><table class="fin"><thead><tr><th>#</th><th>Jogador</th><th>Prêmio</th><th>Bounty</th><th>Total</th></tr></thead>
-        <tbody>${shown.map(r=>`<tr><td>${r.pos}º</td><td>${esc(r.name)}</td><td>${r.prize?brl(r.prize):''}</td><td class="b">${r.bounty?brl(r.bounty):''}</td><td class="t">${brl(r.total)}</td></tr>`).join('')}</tbody></table></div>
+        <tbody>${shown.map(r=>`<tr><td>${r.pos}º</td><td>${esc(nm(r.name))}</td><td>${r.prize?brl(r.prize):''}</td><td class="b">${r.bounty?brl(r.bounty):''}</td><td class="t">${brl(r.total)}</td></tr>`).join('')}</tbody></table></div>
     </div>
     <div class="foot"><span class="lastko">Obrigado a todos! ♠ ♥ ♦ ♣</span><span></span></div></div>`;
 }
@@ -334,9 +360,9 @@ function showKO(){
   const el = document.getElementById('ko');
   const who = joinNames(s.shares.map(x=>x.name));
   const det = s.shares.map(x=> s.shares.length > 1
-    ? `${esc(x.name)}: <b>+${brl(x.cash)}</b> · cabeça <i>${brl(x.after)}</i>`
+    ? `${esc(nm(x.name))}: <b>+${brl(x.cash)}</b> · cabeça <i>${brl(x.after)}</i>`
     : `<b>+${brl(x.cash)}</b> no bolso · cabeça agora <i>${brl(x.after)}</i>`).join('<br>');
-  el.innerHTML = `<div class="t">KNOCKOUT · CABEÇA DE ${brl(s.head)}</div><div class="m">${esc(who)} ${s.shares.length>1?'eliminaram':'eliminou'} ${esc(s.name)}</div><div class="d">${det}</div>`;
+  el.innerHTML = `<div class="t">KNOCKOUT · CABEÇA DE ${brl(s.head)}</div><div class="m">${esc(who)} ${s.shares.length>1?'eliminaram':'eliminou'} ${esc(nm(s.name))}</div><div class="d">${det}</div>`;
   el.classList.add('show');
   beep(2);
   clearTimeout(koT); koT = setTimeout(()=> el.classList.remove('show'), 9000);
