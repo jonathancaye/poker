@@ -373,7 +373,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.03-1';
+const PAGE_VERSION = '2026.12.03-2';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -402,13 +402,23 @@ const STEPS = ['Evento','Presença','Sorteio','Partida','Fechamento'];
 /* ---------- Estrutura de blinds (padrão do clube, editável no evento) ---------- */
 const DEFAULT_BLINDS = [
   {sb:100, bb:200, min:15}, {sb:200, bb:400, min:15}, {sb:400, bb:800, min:15}, {sb:500, bb:1000, min:15},
+  {brk:'Retirar fichas de 100'},
+  {sb:1000, bb:2000, min:15}, {sb:1500, bb:3000, min:15}, {sb:2000, bb:4000, min:15}, {sb:2500, bb:5000, min:15},
+  {sb:3000, bb:6000, min:15}, {sb:4000, bb:8000, min:15}, {sb:5000, bb:10000, min:15}, {sb:7500, bb:15000, min:15},
+  {brk:'Retirar fichas de 500'},
+  {sb:10000, bb:20000, min:15}, {sb:15000, bb:30000, min:15}, {sb:20000, bb:40000, min:15},
+  {sb:30000, bb:60000, min:15}, {sb:40000, bb:80000, min:15}, {sb:50000, bb:100000, min:15}
+];
+// Estrutura antiga (com add-on e níveis finais de 12 min): quem ainda tiver ela salva passa para a nova
+const OLD_DEFAULT_BLINDS_JSON = JSON.stringify([
+  {sb:100, bb:200, min:15}, {sb:200, bb:400, min:15}, {sb:400, bb:800, min:15}, {sb:500, bb:1000, min:15},
   {brk:'Retirar fichas de 100 + ADD ON'},
   {sb:1000, bb:2000, min:15}, {sb:1500, bb:3000, min:15}, {sb:2000, bb:4000, min:15}, {sb:2500, bb:5000, min:15},
   {sb:3000, bb:6000, min:15}, {sb:4000, bb:8000, min:15}, {sb:5000, bb:10000, min:15}, {sb:7500, bb:15000, min:15},
   {brk:'Retirar fichas de 500'},
   {sb:10000, bb:20000, min:12}, {sb:15000, bb:30000, min:12}, {sb:20000, bb:40000, min:12},
   {sb:30000, bb:60000, min:12}, {sb:40000, bb:80000, min:12}, {sb:50000, bb:100000, min:12}
-];
+]);
 let BLINDS = DEFAULT_BLINDS, FIRST_BREAK = 4;
 function validBlinds(b){
   return Array.isArray(b) && b.some(x=>x && !x.brk) && b.every(x=> x && (typeof x.brk === 'string' ? x.brk.trim() : (x.sb > 0 && x.bb > 0 && x.min > 0)));
@@ -504,7 +514,7 @@ function normalizeState(raw){
   s.cfg = Object.assign(defaultCfg(), s.cfg && typeof s.cfg === 'object' ? s.cfg : {});
   s.cfg.buyIn = Number(s.cfg.buyIn) > 0 ? Number(s.cfg.buyIn) : 200;
   s.cfg.bountyPct = Number(s.cfg.bountyPct) >= 0 && Number(s.cfg.bountyPct) <= 100 ? Number(s.cfg.bountyPct) : 50;
-  if(!validBlinds(s.cfg.blinds)) s.cfg.blinds = JSON.parse(JSON.stringify(DEFAULT_BLINDS));
+  if(!validBlinds(s.cfg.blinds) || (!(s.roundPlayers||[]).length && JSON.stringify(s.cfg.blinds) === OLD_DEFAULT_BLINDS_JSON)) s.cfg.blinds = JSON.parse(JSON.stringify(DEFAULT_BLINDS));
   if(typeof s.eventId !== 'string' || !s.eventId) s.eventId = newEventId();
   if(!Array.isArray(s.participants)) s.participants = [];
   s.participants = s.participants.map(normalizePlayerEntry).filter(Boolean);
@@ -712,7 +722,7 @@ function cfgSummary(){
 function blindsSummary(){
   const lv = BLINDS.filter(b=>!b.brk), br = BLINDS.filter(b=>b.brk).length;
   const same = JSON.stringify(state.cfg.blinds) === JSON.stringify(DEFAULT_BLINDS);
-  return `${lv.length} níveis · ${br} ${plural(br,'intervalo','intervalos')} · começa em ${fmtChip(lv[0].sb)}/${fmtChip(lv[0].bb)} · ${same ? 'estrutura do clube' : 'estrutura personalizada'}`;
+  return `${lv.length} níveis · ${br} ${plural(br,'intervalo','intervalos')} · começa em ${fmtChip(lv[0].sb)}/${fmtChip(lv[0].bb)} · ${same ? 'estrutura padrão (freezeout, 15 min)' : 'estrutura personalizada'}`;
 }
 function tvCard(){
   if(!fb) return `<div class="card"><div class="card-head"><h2>Tela da TV</h2></div>
@@ -816,7 +826,7 @@ function blindsSheet(){
     openSheet(`<h3>Estrutura de blinds</h3><p>Small, big e minutos de cada nível. Os intervalos param o relógio até você tocar em “Retomar o jogo”.</p>
       <div class="bl-row" style="margin-bottom:4px;"><span></span><span class="muted" style="text-align:center;">Small</span><span class="muted" style="text-align:center;">Big</span><span class="muted" style="text-align:center;">Min</span><span></span></div>
       <div class="scroll-list">${rows}</div>
-      <div class="row" style="margin-bottom:8px;"><button class="btn" id="blAddL" type="button" style="flex:1;">+ Nível</button><button class="btn" id="blAddB" type="button" style="flex:1;">+ Intervalo</button><button class="btn ghost" id="blDef" type="button" style="flex:1;">Padrão do clube</button></div>
+      <div class="row" style="margin-bottom:8px;"><button class="btn" id="blAddL" type="button" style="flex:1;">+ Nível</button><button class="btn" id="blAddB" type="button" style="flex:1;">+ Intervalo</button><button class="btn ghost" id="blDef" type="button" style="flex:1;">Padrão</button></div>
       <div class="row"><button class="btn primary" id="blSave" type="button" style="flex:1;">Salvar</button><button class="btn ghost" id="cancelSheet" type="button" style="flex:1;">Cancelar</button></div>`);
     const sl = document.querySelector('#overlay .scroll-list'); if(sl) sl.scrollTop = keep;
     document.querySelectorAll('#overlay [data-del]').forEach(b=> b.onclick = ()=>{ read(); draft.splice(+b.dataset.del, 1); draw(); });
