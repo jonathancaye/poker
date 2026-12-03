@@ -373,7 +373,7 @@
 <div id="overlay"></div>
 
 <script>
-const PAGE_VERSION = '2026.12.02-7';
+const PAGE_VERSION = '2026.12.03-1';
 
 /* ---------- Firebase (sincronização com a TV) ---------- */
 const FIREBASE_CONFIG = {
@@ -616,8 +616,8 @@ function tablePrizes(n){
   if(n < 2) return [0,0,0,0];
   const base = PRIZE_TABLE[Math.min(25, Math.max(6, n))];
   const sum = base.reduce((a,b)=>a+b,0), pool = poolFor(n), u = moneyUnit(pool);
-  // 4º lugar (quando a tabela paga) recebe a entrada de volta; o resto do pool vai para 1º–3º na proporção do clube
-  const fourth = base[3] > 0 ? Math.min(state.cfg.buyIn, pool) : 0;
+  // 4º lugar (quando a tabela paga) recebe R$100 fixos; o resto do pool vai para 1º–3º na proporção do clube
+  const fourth = base[3] > 0 ? Math.min(100, pool) : 0;
   const sum3 = base[0] + base[1] + base[2], rest = pool - fourth;
   const out = [0,1,2].map(i=> Math.floor(rest * base[i] / sum3 / u) * u).concat([fourth]);
   out[0] += pool - out.reduce((a,b)=>a+b,0);
