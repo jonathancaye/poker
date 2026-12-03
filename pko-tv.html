@@ -137,6 +137,7 @@
   .fd .ft{font-family:var(--f-mono); color:var(--text-muted); font-size:calc(var(--u)*1.05);}
   .fd .fv{font-family:var(--f-mono); color:var(--green-pos); font-weight:700;}
   .stage.nofoot{grid-template-rows:auto 1fr;}
+  .heads .kos-bottom{margin-top:auto; padding-top:calc(var(--u)*1);}
   .stage.nofoot .clock .time{font-size:calc(var(--u)*12);}
   .stage.nofoot .clock .blinds{font-size:calc(var(--u)*5.8);}
   .clock .blinds.long, .stage.nofoot .clock .blinds.long{font-size:calc(var(--u)*4.6);}
@@ -150,7 +151,7 @@
 <button class="arm" id="arm" type="button">🔊 Clique para ativar som e tela cheia</button>
 <div class="status" id="status">conectando…</div>
 <script>
-const PAGE_VERSION = '2026.12.03-8';
+const PAGE_VERSION = '2026.12.03-9';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjqpBP_50uUW55Bq6C5qihV-oARwYVbSY",
   authDomain: "poker-pko.firebaseapp.com",
@@ -309,7 +310,7 @@ function viewRunning(){
   const kos = led.steps.slice(-nKo).reverse().map(st=>{ const e = evs.find(x=>x.name===st.name) || {};
     const cash = st.shares.reduce((a,x)=>a+x.cash,0);
     return `<div class="fd"><span class="ft">${e.out ? hhmm(e.out) : ''}</span><span class="fn"><b>${esc(joinNames(st.shares.map(x=>x.name)))}</b> ${st.shares.length>1?'eliminaram':'eliminou'} ${esc(nm(st.name))}</span><span class="fv">+${brl(cash)}</span></div>`; }).join('');
-  const kosBlock = kos ? `<div class="rest"><div class="rest-h"><span>Últimos KOs</span></div>${kos}</div>` : '';
+  const kosBlock = kos ? `<div class="rest kos-bottom"><div class="rest-h"><span>Últimos KOs</span></div>${kos}</div>` : '';
   const lastE = elims.length ? arr(P.eliminations)[elims.length-1] : null;
   return `<div class="stage nofoot">${topBar(`Início <b>${hhmm(P.startedAt)}</b>`)}
     ${clock}
