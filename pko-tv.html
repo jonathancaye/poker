@@ -136,6 +136,12 @@
   .fd b{color:var(--text);} .fd .fn{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .fd .ft{font-family:var(--f-mono); color:var(--text-muted); font-size:calc(var(--u)*1.05);}
   .fd .fv{font-family:var(--f-mono); color:var(--green-pos); font-weight:700;}
+  .stage.nofoot{grid-template-rows:auto 1fr;}
+  .stage.nofoot .clock .time{font-size:calc(var(--u)*12);}
+  .stage.nofoot .clock .blinds{font-size:calc(var(--u)*5.8);}
+  .clock .blinds.long, .stage.nofoot .clock .blinds.long{font-size:calc(var(--u)*4.6);}
+  .stage.nofoot .pzc{padding:calc(var(--u)*1) calc(var(--u)*.8);}
+  .stage.nofoot .pzc b{font-size:calc(var(--u)*1.95);}
 </style>
 </head>
 <body>
@@ -144,7 +150,7 @@
 <button class="arm" id="arm" type="button">🔊 Clique para ativar som e tela cheia</button>
 <div class="status" id="status">conectando…</div>
 <script>
-const PAGE_VERSION = '2026.12.03-7';
+const PAGE_VERSION = '2026.12.03-8';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjqpBP_50uUW55Bq6C5qihV-oARwYVbSY",
   authDomain: "poker-pko.firebaseapp.com",
@@ -275,7 +281,7 @@ function viewRunning(){
     const next = last ? 'último nível' : (B[tv.i+1].brk ? 'Intervalo' : lvlBlinds(B, tv.i+1));
     clock = `<div class="panel clock ${tv.brk?'brk':''} ${tv.paused?'paused':''} ${!tv.brk && !tv.paused && tv.rem<=60000?'warn':''}" id="clockPanel">
       <div class="lvl">${lvlLabel(B, tv.i)}${tv.paused?' · pausado':''}</div>
-      <div class="blinds">${esc(lvlBlinds(B, tv.i))}</div>
+      <div class="blinds ${!tv.brk && lvlBlinds(B, tv.i).length > 13 ? 'long' : ''}">${esc(lvlBlinds(B, tv.i))}</div>
       <div class="time" id="tClock">${tv.brk ? mmss(tv.up) : mmss(tv.rem)}</div>
       <div class="next">${tv.brk ? 'Depois' : 'Próximo'}: <b>${esc(next)}</b></div>
       <div class="stats">
@@ -305,12 +311,12 @@ function viewRunning(){
     return `<div class="fd"><span class="ft">${e.out ? hhmm(e.out) : ''}</span><span class="fn"><b>${esc(joinNames(st.shares.map(x=>x.name)))}</b> ${st.shares.length>1?'eliminaram':'eliminou'} ${esc(nm(st.name))}</span><span class="fv">+${brl(cash)}</span></div>`; }).join('');
   const kosBlock = kos ? `<div class="rest"><div class="rest-h"><span>Últimos KOs</span></div>${kos}</div>` : '';
   const lastE = elims.length ? arr(P.eliminations)[elims.length-1] : null;
-  return `<div class="stage">${topBar()}
+  return `<div class="stage nofoot">${topBar(`Início <b>${hhmm(P.startedAt)}</b>`)}
     ${clock}
     <div class="panel heads"><h2>Cabeças mais valiosas</h2>${rows.length
       ? rows.map(hrow).join('') + overRow + namesBlock(`Valem ${brl(h0)} · ${flat.length} ${flat.length===1?'jogador':'jogadores'}`) + kosBlock
       : `<div class="heads-empty"><div class="v">${brl(h0)}</div><div class="t">Todas as ${ranked.length} cabeças valem o mesmo. A primeira eliminação abre o ranking.</div></div>${namesBlock(`Na disputa · ${flat.length} jogadores`)}`}</div>
-    <div class="foot"><div class="lastko">${lastStep ? `Último KO: <b>${esc(joinNames(lastStep.shares.map(s=>s.name)))}</b> ${lastStep.shares.length>1?'eliminaram':'eliminou'} ${esc(nm(lastStep.name))}${lastE && lastE.out ? ' · ' + hhmm(lastE.out) : ''}` : ''}</div><div class="lastko">Início ${hhmm(P.startedAt)}</div></div></div>`;
+  </div>`;
 }
 /* Premiação embaixo do relógio: divisor com o total + cartões com a ficha da posição */
 function prizeCards(pool){
